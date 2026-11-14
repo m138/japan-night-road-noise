@@ -4,7 +4,7 @@ Code for the paper "Nationwide nighttime road traffic noise exposure in Japan es
 
 <p align="center"><img src="docs/images/map_municipal_p60.png" width="600" alt="Map of Japan showing, by municipality, the share of residents with nighttime road traffic noise (Lnight) of 60 dB or higher"></p>
 
-*Share of residents with Lnight of 60 dB or higher from census roads, by municipality (Fig. 2 of the paper). The inset shows Okinawa Island. Map lines delineate study areas and do not necessarily depict accepted national boundaries.*
+*Share of residents with Lnight of 60 dB or higher from census roads, by municipality (Fig. 2 of the paper). Interactive map: https://m138.github.io/japan-night-road-noise/ The inset shows Okinawa Island. Map lines delineate study areas and do not necessarily depict accepted national boundaries.*
 
 > Status: pre-publication. The citation and the Zenodo DOI of the estimates will be added when the paper is published ([ ] below).
 

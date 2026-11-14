@@ -4,7 +4,7 @@
 
 <p align="center"><img src="docs/images/map_municipal_p60.png" width="600" alt="市区町村別の夜間道路交通騒音（Lnight）60 dB以上の人口割合の地図"></p>
 
-*市区町村別の、センサス道路によるLnightが60 dB以上の住民の割合（論文の図2）。左上の枠は沖縄本島。*
+*市区町村別の、センサス道路によるLnightが60 dB以上の住民の割合（論文の図2）。拡大や指標の切り替えができるウェブ地図：https://m138.github.io/japan-night-road-noise/左上の枠は沖縄本島。*
 
 > 作成：松下大輔（Daisuke Matsushita, ORCID 0000-0002-6765-9366）。公開前の草稿です。DOIと論文の引用情報はまだ決まっていません（[ ] の箇所）。
 

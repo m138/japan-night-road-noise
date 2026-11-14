@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}[hidden]{display:none!important}</style>
+<title>Japan Night Road Noise Map</title>
+<style>
+/* Layout: full-height map with a header bar, indicator chips and a side panel that drops below the map on phones */
+:root{
+  --bg:#f7f8fa; --panel:#ffffff; --fg:#14202e; --muted:#5b6675; --line:#d9dee5; --accent:#1f5fae; --sea:#eef2f6; --stroke:rgba(255,255,255,.65);
+  --c0:#cde2fb; --c1:#9ec5f4; --c2:#6da7ec; --c3:#3987e5; --c4:#256abf; --c5:#104281; --hl:#e8590c;
+  --sans:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;
+  --num:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141b;--panel:#161d27;--fg:#e6ebf1;--muted:#9aa6b4;--line:#2a3442;--accent:#7fb1ee;--sea:#121922;--stroke:rgba(15,20,27,.7);--hl:#ff8c42;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f141b;--panel:#161d27;--fg:#e6ebf1;--muted:#9aa6b4;--line:#2a3442;--accent:#7fb1ee;--sea:#121922;--stroke:rgba(15,20,27,.7);--hl:#ff8c42;color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);display:flex;flex-direction:column}
+header{padding-block:12px 8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:1.15rem;margin:0;font-weight:700;text-wrap:balance}
+header p{margin:0;color:var(--muted);font-size:.82rem}
+.controls{padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--panel);border-bottom:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:.82rem;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.chip:focus-visible,#search:focus-visible,#reset:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
+.search{margin-left:auto;display:flex;gap:6px}
+#search{font:inherit;font-size:.85rem;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);width:15em;max-width:52vw}
+#reset{font:inherit;font-size:.82rem;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer}
+main{flex:1;display:grid;grid-template-columns:1fr 300px;min-height:0}
+#mapwrap{position:relative;min-height:0;background:var(--sea);overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:default}
+canvas.dragging{cursor:grabbing}
+#tip{position:absolute;pointer-events:none;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:.8rem;box-shadow:0 2px 8px rgba(0,0,0,.15);white-space:nowrap}
+#legend{position:absolute;left:12px;bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:.78rem}
+#legend b{display:block;font-weight:600;margin-bottom:5px;max-width:13em}
+#legend .row{display:flex;align-items:center;gap:7px;line-height:1.55;font-family:var(--num);font-size:.74rem}
+#legend i{width:22px;height:11px;display:inline-block;border-radius:2px}
+#status{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:.9rem}
+aside{border-left:1px solid var(--line);background:var(--panel);padding:14px 16px;overflow:auto;font-size:.85rem;min-width:0}
+aside h2{font-size:1rem;margin:0 0 2px}
+aside .sub{color:var(--muted);font-size:.78rem;margin-bottom:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td{padding:4px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-family:var(--num)}
+tr.on td{color:var(--accent);font-weight:600}
+.bar{height:5px;background:var(--line);border-radius:3px;margin-top:3px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent)}
+.note{color:var(--muted);font-size:.76rem;line-height:1.6;margin-top:14px}
+.note a{color:var(--accent)}
+@media (max-width:760px){
+  main{grid-template-columns:1fr;grid-template-rows:minmax(360px,62vh) auto}
+  aside{border-left:0;border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .search{margin-left:0;width:100%}
+  #search{flex:1;max-width:none}
+  body{height:auto}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>夜間の道路交通騒音マップ（市区町村別）</h1>
+  <p>Nighttime road traffic noise (Lnight) in Japan, by municipality</p>
+</header>
+<div class="controls">
+  <div class="chips" id="chips" role="group" aria-label="表示する指標"></div>
+  <div class="search">
+    <input id="search" list="names" placeholder="市区町村を探す（例：大阪市北区）" autocomplete="off" aria-label="市区町村を探す">
+    <datalist id="names"></datalist>
+    <button id="reset" type="button">全国表示</button>
+  </div>
+</div>
+<main>
+  <div id="mapwrap">
+    <canvas id="map" aria-label="市区町村別の夜間道路交通騒音の地図"></canvas>
+    <div id="status">地図データを読み込んでいます…</div>
+    <div id="tip" hidden></div>
+    <div id="legend"></div>
+  </div>
+  <aside id="info">
+    <h2>市区町村を選んでください</h2>
+    <div class="sub">地図の上にカーソルを置くか、タップすると数値を表示します。</div>
+    <div id="nat"></div>
+    <div class="note">
+      値は2021年度道路交通センサスの対象道路（高速道路・国道・都道府県道など）から計算した、夜間（22〜6時）の屋外騒音レベル Lnight（高さ4 m）の推計です。生活道路と建物による遮蔽は含みません。地域どうしを比べるための値で、個々の住宅の騒音レベルを示すものではありません。<br>
+      出典：松下大輔「Nationwide nighttime road traffic noise exposure in Japan estimated from open data」（投稿中）。コード：<a href="https://github.com/m138/japan-night-road-noise" target="_blank" rel="noopener">github.com/m138/japan-night-road-noise</a>（MIT）。境界：令和2年国勢調査 小地域（e-Stat）を加工。地図の境界線は調査範囲を示すもので、国境を示すものではありません。
+    </div>
+  </aside>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+const IND=[
+ {k:'p45',lab:'45 dB以上',long:'Lnight 45 dB以上の住民の割合',u:'%',b:[10,20,30,40,50]},
+ {k:'p50',lab:'50 dB以上',long:'Lnight 50 dB以上の住民の割合',u:'%',b:[5,10,20,30,40]},
+ {k:'p55',lab:'55 dB以上',long:'Lnight 55 dB以上の住民の割合',u:'%',b:[2,5,10,20,30]},
+ {k:'p60',lab:'60 dB以上',long:'Lnight 60 dB以上の住民の割合',u:'%',b:[1,3,5,10,20]},
+ {k:'p65',lab:'65 dB以上',long:'Lnight 65 dB以上の住民の割合',u:'%',b:[0.1,0.5,1,2,4]},
+ {k:'L',lab:'平均Lnight',long:'人口加重平均Lnight',u:' dB',b:[42,44,46,48,50]}
+];
+const NAT={p45:38.7,p50:27.1,p55:14.5,p60:5.0,p65:0.8,L:45.4};
+let cur=IND[3], feats=[], hover=null, sel=null, transform=d3.zoomIdentity;
+const wrap=document.getElementById('mapwrap'), cv=document.getElementById('map'), ctx=cv.getContext('2d');
+const pick=document.createElement('canvas'), pctx=pick.getContext('2d',{willReadFrequently:true});
+const tip=document.getElementById('tip'), info=document.getElementById('info');
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let COLS=[]; const readCols=()=>{COLS=[0,1,2,3,4,5].map(i=>css('--c'+i));};
+const fmt=(v,u)=>(u==='%'?(v<10?v.toFixed(1):v.toFixed(0)):v.toFixed(1))+u;
+const binOf=(v,b)=>{let i=0;while(i<b.length&&v>=b[i])i++;return i;};
+const colOf=f=>COLS[binOf(f.properties[cur.k],cur.b)];
+let W=0,H=0,DPR=1,proj,path,ppath;
+
+const chips=document.getElementById('chips');
+IND.forEach(d=>{const b=document.createElement('button');b.className='chip';b.type='button';b.id='ind-'+d.k;b.textContent=d.lab;b.setAttribute('aria-pressed',d===cur);b.onclick=()=>{cur=d;[...chips.children].forEach(c=>c.setAttribute('aria-pressed',c===b));legend();draw();showInfo(sel||hover);};chips.appendChild(b);});
+
+function legend(){
+  const b=cur.b, labs=[];
+  const f=v=>cur.u==='%'?String(v):String(v);
+  labs.push('< '+f(b[0])+cur.u);
+  for(let i=0;i<b.length-1;i++)labs.push(f(b[i])+'–'+f(b[i+1])+cur.u);
+  labs.push('≥ '+f(b[b.length-1])+cur.u);
+  document.getElementById('legend').innerHTML='<b>'+cur.long+'</b>'+labs.map((l,i)=>'<div class="row"><i style="background:'+COLS[i]+'"></i>'+l+'</div>').join('');
+}
+
+function resize(){
+  const r=wrap.getBoundingClientRect(); W=r.width; H=r.height; DPR=window.devicePixelRatio||1;
+  cv.width=W*DPR; cv.height=H*DPR; pick.width=W; pick.height=H;
+  if(feats.length){proj=d3.geoMercator().fitExtent([[16,16],[W-16,H-16]],{type:'FeatureCollection',features:feats});draw();}
+}
+function draw(){
+  if(!proj)return;
+  ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,W,H);
+  ctx.save(); ctx.translate(transform.x,transform.y); ctx.scale(transform.k,transform.k);
+  path=d3.geoPath(proj,ctx);
+  const lw=0.5/transform.k;
+  for(const f of feats){ctx.beginPath();path(f);ctx.fillStyle=colOf(f);ctx.fill();}
+  ctx.strokeStyle=css('--stroke'); ctx.lineWidth=lw;
+  if(transform.k>2){for(const f of feats){ctx.beginPath();path(f);ctx.stroke();}}
+  for(const f of [sel,hover]){if(!f)continue;ctx.beginPath();path(f);ctx.strokeStyle=css('--hl');ctx.lineWidth=2/transform.k;ctx.stroke();}
+  ctx.restore(); schedulePick();
+}
+let pickT=null;
+function schedulePick(){clearTimeout(pickT);pickT=setTimeout(drawPick,120);}
+function drawPick(){
+  pctx.setTransform(1,0,0,1,0,0);pctx.clearRect(0,0,W,H);pctx.save();pctx.translate(transform.x,transform.y);pctx.scale(transform.k,transform.k);
+  ppath=d3.geoPath(proj,pctx);
+  feats.forEach((f,i)=>{const id=i+1;pctx.beginPath();ppath(f);pctx.fillStyle='rgb('+(id&255)+','+((id>>8)&255)+',0)';pctx.fill();});
+  pctx.restore();
+}
+function featAt(x,y){
+  if(x<0||y<0||x>=W||y>=H)return null;
+  const d=pctx.getImageData(Math.floor(x),Math.floor(y),1,1).data; if(d[3]<255)return null;
+  const id=d[0]+(d[1]<<8); return feats[id-1]||null;
+}
+function showInfo(f){
+  if(!f){return;}
+  const p=f.properties;
+  const rows=IND.map(d=>{const v=p[d.k];const w=d.u==='%'?Math.min(100,v):Math.max(0,Math.min(100,(v-40)/20*100));
+    return '<tr class="'+(d===cur?'on':'')+'"><td>'+d.long+'<div class="bar"><span style="width:'+w+'%"></span></div></td><td>'+fmt(v,d.u)+'<br><span style="color:var(--muted);font-weight:400">全国 '+fmt(NAT[d.k],d.u)+'</span></td></tr>';}).join('');
+  info.querySelector('h2').textContent=p.n;
+  info.querySelector('.sub').textContent='人口 '+p.pop.toLocaleString('ja-JP')+' 人（令和2年国勢調査）・コード '+p.c;
+  document.getElementById('nat').innerHTML='<table>'+rows+'</table>';
+}
+function zoomTo(f){
+  const [[x0,y0],[x1,y1]]=d3.geoPath(proj).bounds(f);
+  const k=Math.min(60,0.8/Math.max((x1-x0)/W,(y1-y0)/H));
+  d3.select(cv).transition().duration(window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:700)
+    .call(zoom.transform,d3.zoomIdentity.translate(W/2,H/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2));
+}
+const zoom=d3.zoom().scaleExtent([1,80]).on('start',e=>{if(e.sourceEvent&&e.sourceEvent.type!=='wheel')cv.classList.add('dragging');}).on('zoom',e=>{transform=e.transform;draw();}).on('end',()=>cv.classList.remove('dragging'));
+d3.select(cv).call(zoom);
+cv.addEventListener('pointermove',e=>{
+  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,f=featAt(x,y);
+  if(f!==hover){hover=f;draw();if(!sel)showInfo(f);}
+  if(f&&e.pointerType==='mouse'){tip.hidden=false;tip.textContent=f.properties.n+'：'+fmt(f.properties[cur.k],cur.u);
+    const tx=Math.min(x+14,W-tip.offsetWidth-6),ty=y+16>H-30?y-30:y+16;tip.style.left=tx+'px';tip.style.top=ty+'px';}
+  else tip.hidden=true;
+});
+cv.addEventListener('pointerleave',()=>{hover=null;tip.hidden=true;draw();});
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect();const f=featAt(e.clientX-r.left,e.clientY-r.top);sel=f;showInfo(f);draw();});
+document.getElementById('reset').onclick=()=>{sel=null;d3.select(cv).transition().duration(500).call(zoom.transform,d3.zoomIdentity);};
+const search=document.getElementById('search');
+search.addEventListener('change',()=>{const f=feats.find(f=>f.properties.n===search.value)||feats.find(f=>f.properties.n.includes(search.value.trim()));if(f){sel=f;showInfo(f);zoomTo(f);}});
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readCols();legend();draw();});
+new MutationObserver(()=>{readCols();legend();draw();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+new ResizeObserver(resize).observe(wrap);
+
+readCols(); legend();
+fetch('muni.geojson').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(gj=>{
+  feats=gj.features; document.getElementById('status').hidden=true;
+  document.getElementById('names').innerHTML=feats.map(f=>'<option value="'+f.properties.n+'">').join('');
+  resize();
+  const nat='<table>'+IND.map(d=>'<tr class="'+(d===cur?'on':'')+'"><td>'+d.long+'（全国）</td><td>'+fmt(NAT[d.k],d.u)+'</td></tr>').join('')+'</table>';
+  document.getElementById('nat').innerHTML=nat;
+}).catch(e=>{document.getElementById('status').textContent='地図データを読み込めませんでした（'+e.message+'）。ページを再読み込みしてください。';});
+</script>
+</body>
+</html>
