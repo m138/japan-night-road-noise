@@ -1,6 +1,10 @@
 # 日本全国の夜間道路交通騒音（Lnight）推計モデル
 
-公開データだけから、日本の全住民の夜間（22〜6時）道路交通騒音暴露を推計し、自動車騒音の常時監視の実測値で検証するコードです。論文「Nationwide nighttime road traffic noise exposure in Japan estimated from open data」（Transportation Research Part D に投稿予定）の再現用です。英語版は README.md です。
+公開データだけから、日本の全住民の夜間（22〜6時）道路交通騒音暴露を推計し、自動車騒音の常時監視の実測値で検証するコードです。論文「Nationwide nighttime road traffic noise exposure in Japan estimated from open data」（Transportation Research Part D に投稿中）の再現用です。英語版は README.md です。
+
+<p align="center"><img src="docs/images/map_municipal_p60.png" width="600" alt="市区町村別の夜間道路交通騒音（Lnight）60 dB以上の人口割合の地図"></p>
+
+*市区町村別の、センサス道路によるLnightが60 dB以上の住民の割合（論文の図2）。左上の枠は沖縄本島。*
 
 > 作成：松下大輔（Daisuke Matsushita, ORCID 0000-0002-6765-9366）。公開前の草稿です。DOIと論文の引用情報はまだ決まっていません（[ ] の箇所）。
 

@@ -2,6 +2,10 @@
 
 Code for the paper "Nationwide nighttime road traffic noise exposure in Japan estimated from open data" (Daisuke Matsushita, ORCID 0000-0002-6765-9366; submitted to *Transportation Research Part D*). It estimates the nighttime (22:00–06:00) road traffic noise exposure of every resident of Japan from public data only, and checks the estimates against the national continuous monitoring of road traffic noise. A Japanese version of this file is in README_ja.md.
 
+<p align="center"><img src="docs/images/map_municipal_p60.png" width="600" alt="Map of Japan showing, by municipality, the share of residents with nighttime road traffic noise (Lnight) of 60 dB or higher"></p>
+
+*Share of residents with Lnight of 60 dB or higher from census roads, by municipality (Fig. 2 of the paper). The inset shows Okinawa Island. Map lines delineate study areas and do not necessarily depict accepted national boundaries.*
+
 > Status: pre-publication. The citation and the Zenodo DOI of the estimates will be added when the paper is published ([ ] below).
 
 ## What the code does
