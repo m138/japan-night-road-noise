@@ -60,7 +60,7 @@ bash run_detailed.sh data out kansai.osm.pbf   # 3府県の詳細版（補足表
 Sakamoto S. Road traffic noise prediction model "ASJ RTN-Model 2018": Report of the Research Committee on Road Traffic Noise. Acoust Sci Tech. 2020;41(3):529–589. doi:10.1250/ast.41.529
 
 ## 入力データの出典と利用条件
-DATA_SOURCES.md を見てください。入力データ自体はこのリポジトリに含めず、get_data.sh で公開元から取得します。
+DATA_SOURCES_ja.md を見てください。入力データ自体はこのリポジトリに含めず、get_data.sh で公開元から取得します。
 
 ## ライセンス
 - コード：MIT License（LICENSE）

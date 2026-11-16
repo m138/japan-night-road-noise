@@ -1,4 +1,4 @@
-# 動作確認した版（Python 3.13）
+# Versions tested (Python 3.13)
 numpy==2.5.3
 pandas==3.0.5
 geopandas==1.2.0
