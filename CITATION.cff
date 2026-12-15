@@ -7,5 +7,16 @@ authors:
     orcid: "https://orcid.org/0000-0002-6765-9366"
 license: MIT
 repository-code: "https://github.com/m138/japan-night-road-noise"
-version: "0.3.0"
+version: "1.0.0"
 date-released: "2026-12-15"
+doi: "10.5281/zenodo.25233152"
+references:
+  - type: data
+    title: "Nighttime road traffic noise exposure in Japan: nationwide estimates and comparison with residential facade estimates across 194 cities (data)"
+    authors:
+      - family-names: Matsushita
+        given-names: Daisuke
+        orcid: "https://orcid.org/0000-0002-6765-9366"
+    year: 2026
+    version: "1.0.0"
+    doi: "10.5281/zenodo.25233013"

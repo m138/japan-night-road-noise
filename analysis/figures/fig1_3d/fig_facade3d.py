@@ -70,7 +70,7 @@ for x,z in RB: ax.plot(x,z,'o',ms=3,mfc='white',mec=INK,mew=.6,zorder=4)
 ax.plot(*R,'o',ms=3.6,mfc=INK,mec=INK,zorder=5); ax.text(R[0]+1.0,R[1],T('受音点（例）','Receiver (example)'),fontsize=6.3,ha='left',va='center')
 ax.plot(*S,'o',ms=4,mfc='white',mec=INK,mew=.7,zorder=5)
 ax.text(-11.5,1.0,T('点音源','Point source'),fontsize=6.3,ha='left',va='bottom')
-ax.annotate(T('横切る建物を重心の位置の\n薄い障壁とみなす（破線の奥行きは考えない）','Crossed building treated as a thin barrier\nat its centroid (depth, dashed, is ignored)'),xy=(xs,A[2]+0.2),xytext=(xs-3.0,13.2),fontsize=6.3,ha='left',va='bottom',linespacing=1.25,
+ax.annotate(T('横切る建物を重心の位置の\n薄い障壁とみなす（破線の奥行きは考えない）','Intervening building modeled as a thin barrier\nat its centroid (building depth ignored)'),xy=(xs,A[2]+0.2),xytext=(xs-3.0,13.2),fontsize=6.3,ha='left',va='bottom',linespacing=1.25,
             arrowprops=dict(arrowstyle='-',color=INK,lw=.5,shrinkA=1,shrinkB=0))
 ax.text(-11.5,15.8,T('行路差 δ = a + b − c','Path length difference δ = a + b − c'),fontsize=6.3,ha='left',va='top')
 # d: plan of sources and receivers (rotated so that the road runs left-right)

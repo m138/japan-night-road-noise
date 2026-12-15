@@ -22,7 +22,7 @@ def ratio_axis(ax,lo=0.3,hi=3.2):
 # a
 C=pd.read_csv(f'{RES}/curves_by_group_weight.csv'); C=C[C.weight=='pop']; G=pd.read_csv(f'{RES}/crossing_by_group_weight.csv')
 ax=axs[0,0]; ratio_axis(ax,0.25,8)
-cls=[('ward',T('区（144）','Wards (144)'),'#7a2a0f'),('city200k',T('20万人以上の市（34）','Cities ≥200,000 (34)'),'#c2491f'),('city50k',T('5万〜20万人（89）','50,000–200,000 (89)'),'#eb6834'),('small',T('5万人未満（53）','<50,000 (53)'),'#f2a27b')]
+cls=[('ward',T('区（144）','Wards (144)'),'#7a2a0f'),('city200k',T('20万人以上の市（34）','Cities ≥200,000 (34)'),'#c2491f'),('city50k',T('5万〜20万人（89）','Municipalities 50,000–<200,000 (89)'),'#eb6834'),('small',T('5万人未満（53）','Municipalities <50,000 (53)'),'#f2a27b')]
 for g,l,c in cls:
     x=C[C.group==g].reset_index(drop=True); m=((x.A>=0.05)&(x.D>=0.05)).values; main=(np.maximum(x.A,x.D)>=0.5).values; r=(x.D/x.A).values; th=x.threshold.values
     i1=np.where(m&main)[0]; ax.plot(th[i1],r[i1],color=c,lw=1.6,label=l)

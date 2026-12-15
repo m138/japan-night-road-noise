@@ -1,12 +1,12 @@
 # 日本全国の夜間道路交通騒音（Lnight）推計モデル
 
-公開データだけから、日本の全住民の夜間（22〜6時）道路交通騒音暴露を推計し、自動車騒音の常時監視の実測値で検証し、194都市の3D都市モデル（PLATEAU）による住宅外壁面モデルと比べるコードです。論文「Nationwide modeling of nighttime road traffic noise exposure in Japan: Roadside validation and residential facade comparison across 194 cities」（投稿中）の再現用です。英語版は README.md です。
+公開データだけから、日本の全住民の夜間（22〜6時）道路交通騒音暴露を推計し、自動車騒音の常時監視の実測値で検証し、194都市の3D都市モデル（PLATEAU）による住宅外壁面モデルと比べるコードです。論文「Nationwide modeling of nighttime road traffic noise exposure in Japan: Roadside validation and comparison with residential facade estimates across 194 cities」（投稿中）の再現用です。英語版は README.md です。
 
 <p align="center"><img src="docs/images/map_municipal_p60.png" width="720" alt="市区町村別の夜間道路交通騒音（Lnight）60 dB以上の人口割合の地図"></p>
 
 *市区町村別の、センサス道路によるLnightが60 dB以上の住民の割合（全国モデル、論文の図3。bとcは東京圏と大阪圏の拡大）。拡大や指標の切り替えができるウェブ地図：https://m138.github.io/japan-night-road-noise/左上の枠は沖縄本島。*
 
-> 作成：松下大輔（Daisuke Matsushita, ORCID 0000-0002-6765-9366）。公開前の草稿です。DOIと論文の引用情報はまだ決まっていません（[ ] の箇所）。
+> 作成：松下大輔（Daisuke Matsushita, ORCID 0000-0002-6765-9366）。論文は投稿中です。推計結果はZenodo（https://doi.org/10.5281/zenodo.25233013、CC BY 4.0）で公開し、このコードもZenodo（https://doi.org/10.5281/zenodo.25233152）に保存しています。論文の書誌情報は掲載後に追記します。
 
 ## できること
 - 道路交通センサス（令和3年度）の約9.6万区間を音源として、ASJ RTN-Model 2018の式で夜間の音響パワーレベルを計算します。論文の主な設定では、夜間の交通量の割合は47都道府県の時間帯別交通量から地域ブロックごとに求め、速度は区間ごとの昼間非混雑時の実測旅行速度を使います。
@@ -33,7 +33,7 @@ bash run_sensitivity.sh data out         # 感度分析
 bash run_detailed.sh data out kansai.osm.pbf   # 3府県の詳細版
 ```
 - 出力：`data/nat/sa_XX.parquet`（小地域）、`out/municipalities.csv`・`out/prefectures.csv`（45〜65 dB以上の割合と平均Lnight）、`out/municipalities.gpkg`（同じ値の市区町村ポリゴン、GIS用）、精度と都道府県別の暴露の表、図。
-- 推計値だけが必要な場合は、モデルを動かさずにZenodo（[DOI]）からダウンロードしてください。
+- 推計値だけが必要な場合は、モデルを動かさずにZenodo（https://doi.org/10.5281/zenodo.25233013）からダウンロードしてください。
 - run_detailed.sh には3府県を含むOpenStreetMapの抽出ファイルが必要です。大阪府の生活道路版には、get_data.sh で取得しない2つのファイル（kasyo27.csv：道路交通センサスの大阪府の箇所別基本表、osaka_souon_2019_2023.csv：常時監視の大阪府の記録）も必要で、ない場合はその部分を飛ばします。
 
 ## ファイル
@@ -65,7 +65,9 @@ DATA_SOURCES_ja.md を見てください。入力データ自体はこのリポ�
 
 ## ライセンス
 - コード：MIT License（LICENSE）
-- 推計結果のデータ（Zenodoで公開予定）：CC BY 4.0。OpenStreetMapから派生した結果はODbLの求める出典表示をつけて公開します。
+- 推計結果のデータ（Zenodo、https://doi.org/10.5281/zenodo.25233013）：CC BY 4.0。OpenStreetMapから派生した結果はODbLの求める出典表示をつけて公開します。
 
 ## 引用
-[論文の書誌情報とZenodoのDOI]
+- 論文：Matsushita, D. Nationwide modeling of nighttime road traffic noise exposure in Japan: Roadside validation and comparison with residential facade estimates across 194 cities. 投稿中。
+- 推計結果：Matsushita, D. (2026). Nighttime road traffic noise exposure in Japan: nationwide estimates and comparison with residential facade estimates across 194 cities (data) (Version 1.0.0) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25233013
+- コード：Matsushita, D. (2026). japan-night-road-noise: nationwide nighttime road traffic noise (Lnight) model for Japan (Version 1.0.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.25233152

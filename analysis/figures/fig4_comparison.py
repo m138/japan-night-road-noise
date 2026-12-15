@@ -67,7 +67,7 @@ for i,(v,d,l) in enumerate(rows):
 ax.set_yticks([]); ax.set_ylim(2.4,-0.75)
 for i,(v,d,l) in enumerate(rows): ax.text(0,i-0.3,l,ha='left',va='bottom',fontsize=6.8); ax.set_xlim(0,100); ax.set_xlabel(T('60 dB以上の住民の内訳（%）','Residents at ≥60 dB (%)'))
 ax.legend(title=T('道路からの距離','Distance from road'),title_fontsize=6,frameon=False,fontsize=6,ncol=3,loc='upper center',bbox_to_anchor=(0.5,-0.2),handlelength=1,columnspacing=0.8)
-ax.set_title(PL(T('c　60 dB以上の住民の距離','c  Distance of residents at ≥60 dB')),loc='left',fontsize=9)
+ax.set_title(PL(T('c　60 dB以上の住民の距離','c  Distance from road among residents at ≥60 dB')),loc='left',fontsize=9)
 ax.spines['left'].set_visible(False); ax.tick_params(axis='y',length=0)
 # d: municipalities and wards
 U=pd.read_csv(os.path.expanduser('~/results/plateauX/unit_values.csv'),dtype={'city':str,'muni':str}); U=U[U.main&(U.upop>=1000)]
