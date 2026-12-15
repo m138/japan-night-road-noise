@@ -1,23 +1,24 @@
 # 日本全国の夜間道路交通騒音（Lnight）推計モデル
 
-公開データだけから、日本の全住民の夜間（22〜6時）道路交通騒音暴露を推計し、自動車騒音の常時監視の実測値で検証するコードです。論文「Nationwide nighttime road traffic noise exposure in Japan estimated from open data」（Transportation Research Part D に投稿中）の再現用です。英語版は README.md です。
+公開データだけから、日本の全住民の夜間（22〜6時）道路交通騒音暴露を推計し、自動車騒音の常時監視の実測値で検証し、194都市の3D都市モデル（PLATEAU）による住宅外壁面モデルと比べるコードです。論文「Nationwide modeling of nighttime road traffic noise exposure in Japan: Roadside validation and residential facade comparison across 194 cities」（投稿中）の再現用です。英語版は README.md です。
 
-<p align="center"><img src="docs/images/map_municipal_p60.png" width="600" alt="市区町村別の夜間道路交通騒音（Lnight）60 dB以上の人口割合の地図"></p>
+<p align="center"><img src="docs/images/map_municipal_p60.png" width="720" alt="市区町村別の夜間道路交通騒音（Lnight）60 dB以上の人口割合の地図"></p>
 
-*市区町村別の、センサス道路によるLnightが60 dB以上の住民の割合（論文の図2）。拡大や指標の切り替えができるウェブ地図：https://m138.github.io/japan-night-road-noise/左上の枠は沖縄本島。*
+*市区町村別の、センサス道路によるLnightが60 dB以上の住民の割合（全国モデル、論文の図3。bとcは東京圏と大阪圏の拡大）。拡大や指標の切り替えができるウェブ地図：https://m138.github.io/japan-night-road-noise/左上の枠は沖縄本島。*
 
 > 作成：松下大輔（Daisuke Matsushita, ORCID 0000-0002-6765-9366）。公開前の草稿です。DOIと論文の引用情報はまだ決まっていません（[ ] の箇所）。
 
 ## できること
-- 道路交通センサス（令和3年度）の約9.6万区間を音源として、ASJ RTN-Model 2018の式で夜間の音響パワーレベルを計算します。
-- 令和2年国勢調査の小地域に、約10人に1点の受音点（高さ4 m、乱数シード20261106）を置いて、Lnightを計算します。車道上に落ちた受音点は除き、その小地域の人口は残りの受音点に割り振ります。
-- 常時監視の夜間LAeq（2019〜2023年度、12,648件）と照合し、偏りを補正します。一般道は地域ブロック別、自動車専用道路は道路種別に補正します。
-- 4つの方法で交差検証します（都道府県押し出し、地域ブロック押し出し、年度分割、地点単位10分割）。
-- 小地域・市区町村・都道府県ごとに、45〜65 dB以上の人口割合と人口加重平均Lnightを集計します。
-- 感度分析：計算範囲500 m、平均Lnightの下限30/35/45 dB、別の乱数シード（1、2、3）、ASJ RTN-Model 2023の係数、車道上の受音点を残す場合、人口密度を調整した市区町村順位の一致。
-- 大阪府・兵庫県・和歌山県でOpenStreetMapの建物を使う詳細版。大阪府では生活道路を加えた版と、国の面的評価との比較。
+- 道路交通センサス（令和3年度）の約9.6万区間を音源として、ASJ RTN-Model 2018の式で夜間の音響パワーレベルを計算します。論文の主な設定では、夜間の交通量の割合は47都道府県の時間帯別交通量から地域ブロックごとに求め、速度は区間ごとの昼間非混雑時の実測旅行速度を使います。
+- 令和2年国勢調査の小地域に、約10人に1点の受音点（高さ4 m、乱数シード20261106）を置いて、Lnightを計算します。車道上に落ちた受音点は除き、その小地域の人口は残りの受音点に割り振ります。全国モデルは建物の遮蔽を入れません。
+- 常時監視の夜間LAeq（2019〜2023年度、12,648件）と照合し、平均誤差を補正します（一般道は地域ブロック別、自動車専用道路は道路種別）。都道府県単位の交差検証でRMSEは一般道4.50 dB、自動車専用道路5.79 dBです。
+- 小地域・市区町村・都道府県ごとに、45〜65 dB以上の人口割合と人口加重平均Lnightを集計します。60 dB以上の住民は5.0%と推計され、計算範囲と伝搬条件による幅は3.8〜6.1%です。
+- 住宅外壁面モデル：PLATEAUの建物データがある194都市（5,090万人）で、人口を住宅に配分し、すべての外壁面の受音点（9つの高さ）で建物の回折を入れてLnightを計算します。全国モデルとの差を段階ごと（点音源、建物の重心、最も騒がしい外壁面、建物の遮蔽）に分け、閾値、評価の高さ、都市の規模と形態、320市区町村の順位で比べます。
+- 感度分析：計算範囲、乱数シード、ASJ RTN-Model 2023の係数、空気吸収と地表面効果、建物用地への受音点配置、補正方法、夜間の割合と速度の設定。外壁面モデルでは建物を箱とした回折と回折補正の上限。
 
-## 使い方
+論文の解析は `analysis/` にあります（analysis/README.md、英語）。`src/` のスクリプトと `run_all.sh`・`run_sensitivity.sh`・`run_detailed.sh` はモデルの最初の版（夜間の割合は大阪府、速度は指定最高速度）です。`src/noise_lib.py` は `PROFILE=block SPEED=travel` を指定しない限り、最初の版と同じ計算をします。
+
+## 最初の版の使い方
 まず大阪府だけで試せます（約3分）。結果は examples/osaka/ と比べてください。
 ```
 conda env create -f environment.yml && conda activate jnrn   # または pip install -r requirements.txt（Python 3.13）
@@ -28,32 +29,32 @@ bash run_all.sh data out 27       # 照合 → 交差検証 → 暴露計算 →
 ```
 bash get_data.sh data                    # 全国の入力データ（約1 GB）
 bash run_all.sh data out                 # 主解析
-bash run_sensitivity.sh data out         # 感度分析（補足表S5・S6）
-bash run_detailed.sh data out kansai.osm.pbf   # 3府県の詳細版（補足表S2・S3、図S1）
+bash run_sensitivity.sh data out         # 感度分析
+bash run_detailed.sh data out kansai.osm.pbf   # 3府県の詳細版
 ```
-- 実測照合と交差検証は常に全国の実測値を使います。大阪府だけの試行でも表2と図1は論文と同じになります。
-- 出力：`data/nat/sa_XX.parquet`（小地域）、`out/municipalities.csv`・`out/prefectures.csv`（45〜65 dB以上の割合と平均Lnight）、`out/municipalities.gpkg`（同じ値の市区町村ポリゴン、GIS用）、表2・表3と図1〜3。
+- 出力：`data/nat/sa_XX.parquet`（小地域）、`out/municipalities.csv`・`out/prefectures.csv`（45〜65 dB以上の割合と平均Lnight）、`out/municipalities.gpkg`（同じ値の市区町村ポリゴン、GIS用）、精度と都道府県別の暴露の表、図。
 - 推計値だけが必要な場合は、モデルを動かさずにZenodo（[DOI]）からダウンロードしてください。
 - run_detailed.sh には3府県を含むOpenStreetMapの抽出ファイルが必要です。大阪府の生活道路版には、get_data.sh で取得しない2つのファイル（kasyo27.csv：道路交通センサスの大阪府の箇所別基本表、osaka_souon_2019_2023.csv：常時監視の大阪府の記録）も必要で、ない場合はその部分を飛ばします。
 
 ## ファイル
 | ファイル | 内容 |
 |---|---|
-| src/noise_lib.py | 夜間時間配分、音源（ASJ RTN-Model 2018。環境変数 ASJ_RTN=2023 で2023年版の係数）、線音源の積分 |
-| src/validate_national.py | 常時監視地点とセンサス区間の対応づけと照合 |
-| src/cv.py, src/cv2.py | 交差検証、補正方法の比較 |
-| src/noise_national.py | 全国の受音点計算（車道上の受音点を除く） |
-| src/make_figs_en.py, src/make_figs.py | 図1〜3、表2・表3（英語／日本語ラベル） |
-| src/export_areas.py | 市区町村・都道府県の集計（CSV、GeoPackage） |
-| src/sensitivity/ | 感度分析（sens_national.py、agg_sens.py、rank_stats.py、dens_check.py、dens_check_3pref.py、profile_split.py） |
-| src/detailed/ | 3府県の詳細版と大阪府の生活道路版（osm_bld_pref.py、detailed.py、cmp_3pref.py、make_figS1.py、osaka_validate_spatial.py、osaka_local_eval.py） |
+| src/noise_lib.py | 夜間の時間配分（`PROFILE=osaka\|national\|block`）、速度（`SPEED=limit\|travel`）、音源（ASJ RTN-Model 2018。`ASJ_RTN=2023` で2023年版の係数）、線音源の積分 |
+| analysis/national/ | 論文の実測照合、交差検証、全国の暴露計算、感度分析 |
+| analysis/facade/ | PLATEAUの取得、人口の配分、点音源、建物の回折を入れた外壁面の計算、都市・市区町村の集計 |
+| analysis/comparison/ | 段階的な比較、暴露人口曲線と交差閾値、順位、候補の捕捉率、都市の形態、外壁面モデルの感度分析 |
+| analysis/figures/ | 論文の図1〜5と、3府県の比較の補足図 |
+| src/validate_national.py, src/cv.py, src/cv2.py, src/noise_national.py | 最初の版：照合、交差検証、全国の受音点計算 |
+| src/make_figs_en.py, src/make_figs.py, src/export_areas.py | 最初の版：図表、市区町村・都道府県の集計（CSV、GeoPackage） |
+| src/sensitivity/, src/detailed/ | 最初の版：感度分析と、OpenStreetMapの建物を使う3府県の詳細版 |
+| docs/ | 市区町村別のウェブ地図（GitHub Pages） |
 
 ## モデルの主な仮定と限界
-- 半自由空間の有限長線音源で、建物・地表面・防音壁による減衰は入れていません。偏りは実測との照合で補正しています。
-- 音源は密粒舗装の式（2車種分類）です。速度は指定最高速度とし、自動車専用道路は定常、一般道は非定常の式を使います。
-- 夜間の時間配分は大阪府の24時間観測区間の値を全国に使っています。
-- 全国版はセンサス対象外の生活道路を含みません。センサス道路から離れた地域では暴露の下限とみてください。
-- 補正後の精度（都道府県押し出し）は、一般道でRMSE 4.48 dB、自動車専用道路で5.89 dBです。個々の住宅の予測より、地域の比較に向きます。
+- 全国モデル：半自由空間の有限長線音源で、建物・地表面・防音壁による減衰は入れていません。平均誤差は実測との照合で補正しています。音源は密粒舗装の式（2車種分類）で、自動車専用道路は定常、一般道は非定常の式を使います。
+- 外壁面モデル：10 mごとの点音源で、回折は最も効く1棟だけ（上限20 dB）、反射と地表面効果は入れていません。実測ではなくモデルなので、比較が示すのは評価の仕方で推計がどう変わるかで、どちらが正しいかではありません。
+- センサスの対象道路だけを含み、生活道路の多くは含みません。
+- 検証は沿道の測定点だけで、道路から奥の住宅での建物の遮蔽の効果は確かめていません。
+- 全国モデルの推計値は地域の比較と、詳細な評価をする地域の選定に向き、個々の住宅の騒音レベルの予測には向きません。一つの閾値で暴露人口割合が近いことは、住宅でのモデルの妥当性を示しません。
 
 ## ASJ RTN-Model 2018について
 音源の係数は次の論文の表2.3によります。このコードは日本音響学会の公式実装ではありません。

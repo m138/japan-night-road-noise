@@ -1,0 +1,46 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#fff}</style></head><body>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const P=new URLSearchParams(location.search); const view=P.get('view')||'se'; const Wpx=+(P.get('w')||2000), Hpx=+(P.get('h')||1400); const mode=P.get('mode')||'L1';
+const S=await (await fetch(P.get('scene')||'scene.json')).json(); const CX=S.cx||0, CY=S.cy||0;
+const RAMP=['#e4e2dc','#fde0c5','#f7b27f','#ec7c45','#c94f22','#7d2a10'], EDG=[45,50,55,60,65];
+const col=L=>{let k=0; while(k<EDG.length&&L>=EDG[k])k++; return new THREE.Color(RAMP[k]);};
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); renderer.setPixelRatio(1); renderer.setSize(Wpx,Hpx);
+renderer.setClearColor(0xffffff,1); document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene(); const G=new THREE.Group(); G.rotation.x=-Math.PI/2; scene.add(G);
+scene.add(new THREE.AmbientLight(0xffffff,1.6)); const dl=new THREE.DirectionalLight(0xffffff,1.3); dl.position.set(-150,300,120); scene.add(dl);
+// ground
+const gr=new THREE.Mesh(new THREE.PlaneGeometry(S.W,S.H),new THREE.MeshBasicMaterial({color:0xf4f3ef})); gr.position.set(CX,CY,-0.05); G.add(gr);
+if(P.get('slab')){const sl=new THREE.Mesh(new THREE.BoxGeometry(S.W,S.H,4),new THREE.MeshLambertMaterial({color:0xd6d5d0})); sl.position.set(CX,CY,-2.1); G.add(sl);}
+const gb=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(S.W,S.H)),new THREE.LineBasicMaterial({color:0xb8b7b2})); gb.position.set(CX,CY,0); G.add(gb);
+// roads
+for(const r of S.r){const sh=new THREE.Shape(r.map(p=>new THREE.Vector2(p[0],p[1]))); const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:0x3b3a37})); m.position.z=0.03; G.add(m);}
+// buildings
+const matR=new THREE.MeshLambertMaterial({color:0xe9e7e1}), matN=new THREE.MeshLambertMaterial({color:0xb3b2ad}), roofR=new THREE.MeshBasicMaterial({color:new THREE.Color(P.get('rr')||'#eeede9')}), roofN=new THREE.MeshBasicMaterial({color:new THREE.Color(P.get('rn')||'#b3b2ad')}), edgeM=new THREE.LineBasicMaterial({color:0x8a8984});
+for(const b of S.b){const sh=new THREE.Shape(b.o.map(p=>new THREE.Vector2(p[0],p[1]))); for(const h of b.i) sh.holes.push(new THREE.Path(h.map(p=>new THREE.Vector2(p[0],p[1]))));
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:b.h,bevelEnabled:false}); const m=new THREE.Mesh(geo,b.res?[roofR,matR]:[roofN,matN]); G.add(m);
+  G.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,30),edgeM));}
+// facade receptor bands
+if(mode!=='none'){
+const pos=[],cols=[],lpos=[];
+for(const f of S.f){const [x0,y0,x1,y1,z0,z1,L1,L0]=f; const c=col(mode==='L0'?L0:L1);
+  const v=[[x0,y0,z0],[x1,y1,z0],[x1,y1,z1],[x0,y0,z0],[x1,y1,z1],[x0,y0,z1]]; for(const p of v){pos.push(...p); cols.push(c.r,c.g,c.b);}
+  lpos.push(x0,y0,z0,x1,y1,z0, x0,y0,z0,x0,y0,z1);}
+const bg=new THREE.BufferGeometry(); bg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); bg.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
+G.add(new THREE.Mesh(bg,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})));
+const lg=new THREE.BufferGeometry(); lg.setAttribute('position',new THREE.Float32BufferAttribute(lpos,3));
+G.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x6f6e69,transparent:true,opacity:+(P.get('lo')||0.35)})));}
+// point sources
+if(S.src&&P.get('src')){const sg=new THREE.SphereGeometry(+(P.get('sr')||0.9),12,8), sm=new THREE.MeshBasicMaterial({color:0xffffff});
+  for(const q of S.src){const m=new THREE.Mesh(sg,sm); m.position.set(q[0],q[1],q[2]+0.9); G.add(m);}}
+// camera
+const cam=new THREE.PerspectiveCamera(+(P.get('fov')||24),Wpx/Hpx,1,5000);
+const az=(+(P.get('az')|| (view==='se'?135:315)))*Math.PI/180, el=(+(P.get('el')||38))*Math.PI/180, dist=+(P.get('d')||620);
+// azimuth: 0 = camera to the north of the target, clockwise (90 = east)
+const tx=+(P.get('tx')||0), ty=+(P.get('ty')||0);
+cam.position.set(tx+dist*Math.cos(el)*Math.sin(az), dist*Math.sin(el), -(ty+dist*Math.cos(el)*Math.cos(az)));
+cam.lookAt(tx,0,-ty); renderer.render(scene,cam);
+if(P.get('pts')){scene.updateMatrixWorld(); const out=[]; for(const t of P.get('pts').split(';')){const [x,y,z]=t.split(',').map(Number); const v=new THREE.Vector3(x,y,z).applyMatrix4(G.matrixWorld).project(cam); out.push([(v.x+1)/2*Wpx,(1-v.y)/2*Hpx]);} console.log('PROJ '+JSON.stringify(out));}
+window.DONE=true;
+</script></body></html>

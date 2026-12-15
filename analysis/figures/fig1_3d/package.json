@@ -1,0 +1,10 @@
+{
+  "name": "fig1-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "3D view of facade levels for Fig. 1",
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}
