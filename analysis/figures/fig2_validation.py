@@ -5,6 +5,7 @@ import pandas as pd, numpy as np, geopandas as gpd, glob, sys, matplotlib
 matplotlib.use('Agg'); import matplotlib.pyplot as plt
 from matplotlib import font_manager as fm
 EN=len(sys.argv)>3; T=(lambda ja,en: en if EN else ja)
+PL=(lambda s: '$\\mathbf{%s}$%s'%(s[0],s[1:]) if EN else s)  # bold panel letter in the English figures
 plt.rcParams.update({'ps.fonttype':3,'pdf.fonttype':42,'font.family':['Liberation Sans'] if EN else ['IPAGothic'],'font.size':9,'axes.edgecolor':'#52514e','axes.labelcolor':'#0b0b0b',
                      'xtick.color':'#52514e','ytick.color':'#52514e','axes.spines.top':False,'axes.spines.right':False,'figure.dpi':150})
 RAW,OUT=sys.argv[1],sys.argv[2]
@@ -24,7 +25,7 @@ for p in R.pref.unique():
 V=pd.concat(parts); V['est_cv']=V.est-V.c; V['err_cv']=V.est_cv-V.meas
 # ---- Figure 1: measured vs predicted (x = predicted, y = measured), before / after correction (LOPO) ----
 fig,axs=plt.subplots(1,2,figsize=(7.2,3.9),sharex=True,sharey=True)
-for ax,col,ttl in [(axs[0],'est',T('(a) 補正前','a  Before calibration')),(axs[1],'est_cv',T('(b) 補正後（都道府県単位の交差検証）','b  After calibration (leave-one-prefecture-out)'))]:
+for ax,col,ttl in [(axs[0],'est',PL(T('(a) 補正前','a  Before calibration'))),(axs[1],'est_cv',PL(T('(b) 補正後（都道府県単位の交差検証）','b  After calibration (leave-one-prefecture-out)')))]:
     for g,c,lab in [('gen',BLUE,'gen'),('mw',ORANGE,'mw')]:
         d=V[V.grp==g]; ax.scatter(d[col],d.meas,s=2,alpha=.25 if g=='gen' else .6,color=c,linewidths=0,label=lab,rasterized=True)
     ax.plot([30,100],[30,100],color=INK2,lw=1,ls='--'); ax.set_xlim(35,95); ax.set_ylim(35,95); ax.set_aspect('equal')

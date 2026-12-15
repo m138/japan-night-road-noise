@@ -7,6 +7,7 @@ from matplotlib.patches import Patch, Polygon as MP, Rectangle
 from matplotlib.lines import Line2D
 from PIL import Image
 D,OUT=sys.argv[1:3]; EN=len(sys.argv)>3; T=(lambda ja,en: en if EN else ja)
+PL=(lambda s: '$\\mathbf{%s}$%s'%(s[0],s[1:]) if EN else s)  # bold panel letter in the English figures
 plt.rcParams.update({'font.family':['Liberation Sans'] if EN else ['IPAGothic','DejaVu Sans'],'font.size':7.5,'axes.edgecolor':'#52514e',
                      'xtick.color':'#52514e','ytick.color':'#52514e'})
 if EN: plt.rcParams.update({'mathtext.fontset':'custom','mathtext.rm':'Liberation Sans','mathtext.it':'Liberation Sans:italic','mathtext.bf':'Liberation Sans:bold','mathtext.cal':'Liberation Sans','mathtext.sf':'Liberation Sans','mathtext.tt':'Liberation Sans','pdf.fonttype':42})
@@ -28,7 +29,7 @@ FW=7.4; Wp=3.55; Hp=Wp*h_img; Hleg=0.42; Hbot=1.66; top=0.24; gap=0.30; bot=0.05
 FH=top+Hp+Hleg+gap+Hbot+bot
 fig=plt.figure(figsize=(FW,FH),dpi=300)
 fx=lambda x: x/FW; fy=lambda y: y/FH
-for j,(img,t) in enumerate(((im[0],T('a　遮蔽を考えない場合（C）','a  Without shielding (C)')),(im[1],T('b　建物の回折を入れた場合（D）','b  With building diffraction (D)')))):
+for j,(img,t) in enumerate(((im[0],PL(T('a　遮蔽を考えない場合（C）','a  Without shielding (C)'))),(im[1],PL(T('b　建物の回折を入れた場合（D）','b  With building diffraction (D)'))))):
     ax=fig.add_axes([fx(0.08+j*(Wp+0.18)),fy(FH-top-Hp),fx(Wp),fy(Hp)]); ax.imshow(img,interpolation='lanczos'); ax.set_axis_off()
     ax.text(0,1.02,t,transform=ax.transAxes,fontsize=9,ha='left',va='bottom')
     if j==0:
@@ -50,7 +51,7 @@ fig.legend(h,labs+[T('住宅以外','Non-residential'),T('センサス道路','C
 yb=bot; XL=(-12,44); ZL=(-2.6,16.5)
 wc=4.2; hc=wc*(ZL[1]-ZL[0])/(XL[1]-XL[0])
 ax=fig.add_axes([fx(0.08),fy(yb+Hbot-hc),fx(wc),fy(hc)]); ax.set_xlim(*XL); ax.set_ylim(*ZL); ax.set_aspect('equal'); ax.set_axis_off()
-ax.text(XL[0],ZL[1]+0.4,T('c　断面（模式図）：建物の回折','c  Section (schematic): building diffraction'),fontsize=9,ha='left',va='bottom')
+ax.text(XL[0],ZL[1]+0.4,PL(T('c　断面（模式図）：建物の回折','c  Section (schematic): building diffraction')),fontsize=9,ha='left',va='bottom')
 ax.plot([XL[0],40],[0,0],color=INK2,lw=.8); ax.add_patch(Rectangle((-7.5,-0.7),15,0.7,fc=ROAD,ec='none'))
 ax.text(0,-1.0,T('道路','Road'),ha='center',va='top',fontsize=6.3)
 S=(-2.5,0.0); A=(10,19,9.0); B=(25,36,12.0); off=0.3; xs=(A[0]+A[1])/2
@@ -76,7 +77,7 @@ ax.text(-11.5,15.8,T('行路差 δ = a + b − c','Path length difference δ = a
 J=json.load(open(f'{D}/sub.json')); X=(-52,18); Y=(-22,27)
 wd=Hbot*(X[1]-X[0])/(Y[1]-Y[0])
 ax=fig.add_axes([fx(FW-0.1-wd),fy(yb),fx(wd),fy(Hbot)]); ax.set_xlim(*X); ax.set_ylim(*Y); ax.set_aspect('equal'); ax.set_axis_off()
-ax.text(X[0],Y[1]+1.2,T('d　平面：点音源と受音点（高さ4 m）','d  Plan: point sources and receivers (4 m)'),fontsize=9,ha='left',va='bottom')
+ax.text(X[0],Y[1]+1.2,PL(T('d　平面：点音源と受音点（高さ4 m）','d  Plan: point sources and receivers (4 m)')),fontsize=9,ha='left',va='bottom')
 fr=Rectangle((X[0],Y[0]),X[1]-X[0],Y[1]-Y[0],fc='#f4f3ef',ec='#b8b7b2',lw=.5,zorder=0); ax.add_patch(fr)
 for r in J['r']: ax.add_patch(MP(r,fc=ROAD,ec='none',zorder=1))
 for b in J['b']: ax.add_patch(MP(b['o'],fc=RES if b['res'] else NRES,ec=EDGE,lw=.4,zorder=2))

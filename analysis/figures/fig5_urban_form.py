@@ -5,6 +5,7 @@ c, d: D/A ratio at 55, 60, 65 dB by quintile of building coverage and of the sha
 usage: fig5_urban_form.py <res dir> <unit_curves.npz> <out .png/.tif/.pdf> [en]"""
 import pandas as pd, numpy as np, sys, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 RES,NZ,OUT=sys.argv[1:4]; EN=len(sys.argv)>4; T=(lambda ja,en: en if EN else ja)
+PL=(lambda s: '$\\mathbf{%s}$%s'%(s[0],s[1:]) if EN else s)  # bold panel letter in the English figures
 plt.rcParams.update({'font.family':['Liberation Sans'] if EN else ['IPAGothic','DejaVu Sans'],'font.size':7.5,'axes.edgecolor':'#52514e','axes.labelcolor':'#0b0b0b',
                      'xtick.color':'#52514e','ytick.color':'#52514e','axes.spines.top':False,'axes.spines.right':False})
 if EN: plt.rcParams.update({'mathtext.fontset':'custom','mathtext.rm':'Liberation Sans','mathtext.it':'Liberation Sans:italic','mathtext.bf':'Liberation Sans:bold','mathtext.cal':'Liberation Sans','mathtext.sf':'Liberation Sans','mathtext.tt':'Liberation Sans','pdf.fonttype':42})
@@ -36,7 +37,7 @@ ax.set_xlim(45,70); ax.set_xlabel(T('閾値（dB）','Threshold (dB)')); ax.set_
 ax.text(45.4,1.06,T('外壁面モデルが高い','Facade model higher'),fontsize=6,color='#52514e',va='bottom'); ax.text(45.4,0.94,T('全国モデルが高い','National model higher'),fontsize=6,color='#52514e',va='top')
 ax.plot([],[],color='#8a8984',lw=1.2,ls=(0,(2.5,1.5)),alpha=.55,label=T('両モデルとも0.5%未満','Both models <0.5%'))
 ax.legend(frameon=False,fontsize=6,loc='upper left',bbox_to_anchor=(0.0,0.93),handlelength=1.6)
-ax.set_title(T('a　閾値以上の人口割合の比（規模別）','a  Ratio of shares by size class'),loc='left',fontsize=9)
+ax.set_title(PL(T('a　閾値以上の人口割合の比（規模別）','a  Ratio of shares by size class')),loc='left',fontsize=9)
 # b
 R=pd.read_csv(f'{RES}/ranking_by_threshold.csv'); ax=axs[0,1]
 ax.axvspan(66.5,70.5,color='#f1f0ec',zorder=0,lw=0); ax.text(68.5,0.985,T('割合0の\n市区町村が多い','Many municipalities\nwith zero share'),ha='center',va='top',fontsize=5.8,color='#52514e')
@@ -46,7 +47,7 @@ ax.axvline(60,color='#8a8984',lw=.6,ls=(0,(4,2)),zorder=0)
 ax.set_xlim(45,70); ax.set_ylim(0.5,1.0); ax.grid(axis='y',color=GRID,lw=.5); ax.set_axisbelow(True)
 ax.set_xlabel(T('閾値（dB）','Threshold (dB)')); ax.set_ylabel(T('相関係数・重なりの割合','Correlation or overlap'))
 ax.legend(frameon=False,fontsize=6,loc='lower center',handlelength=1.8)
-ax.set_title(T('b　市区町村の順位の対応（320）','b  Agreement of municipal rankings (320)'),loc='left',fontsize=9)
+ax.set_title(PL(T('b　市区町村の順位の対応（320）','b  Agreement of municipal rankings (320)')),loc='left',fontsize=9)
 # c, d
 Z=np.load(NZ); units=list(Z['units']); VV=list(Z['variants']); ED=Z['ED']; ACC=Z['acc']; TOT=Z['tot']; iv={v:i for i,v in enumerate(VV)}
 M=pd.read_csv(f'{RES}/urban_form_outcomes.csv',dtype={'muni':str}); rows=[]
@@ -61,6 +62,6 @@ for k,(ind,lab,fmt) in enumerate((('coverage',T('建物被覆率の五分位（�
         ax.plot(range(1,6),y,color=c,marker=mk,ms=3.5,lw=1.4,label=T(f'{t} dB以上',f'≥{t} dB'))
     ax.set_xticks(range(1,6),[f'Q{i+1}\n({fmt(v)})' for i,v in enumerate(med)]); ax.set_xlim(0.7,5.3); ax.set_xlabel(lab); ax.set_ylabel(T('外壁面モデル／全国モデル','Facade model / national model'))
     ax.legend(frameon=False,fontsize=6,loc='upper left',handlelength=1.6)
-    ax.set_title(T(['c　建物被覆率','d　道路から20 m以内に住む住民の割合'][k],['c  Building coverage ratio','d  Near-road share (residents within 20 m of a road)'][k]),loc='left',fontsize=9)
+    ax.set_title(PL(T(['c　建物被覆率','d　道路から20 m以内に住む住民の割合'][k],['c  Building coverage ratio','d  Near-road share (residents within 20 m of a road)'][k])),loc='left',fontsize=9)
 pd.DataFrame(rows).to_csv(f'{RES}/fig5_quintiles.csv',index=False)
 save(fig,OUT); print('saved',OUT)

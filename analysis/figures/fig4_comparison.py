@@ -10,6 +10,7 @@ from matplotlib.patches import Patch
 from scipy.stats import spearmanr
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','comparison')); import blockmap as bm
 RES,OUT=sys.argv[1:3]; EN=len(sys.argv)>3; T=(lambda ja,en: en if EN else ja)
+PL=(lambda s: '$\\mathbf{%s}$%s'%(s[0],s[1:]) if EN else s)  # bold panel letter in the English figures
 plt.rcParams.update({'font.family':['Liberation Sans'] if EN else ['IPAGothic','DejaVu Sans'],'font.size':7.5,'axes.edgecolor':'#52514e','axes.labelcolor':'#0b0b0b',
                      'xtick.color':'#52514e','ytick.color':'#52514e','axes.spines.top':False,'axes.spines.right':False})
 if EN: plt.rcParams.update({'mathtext.fontset':'custom','mathtext.rm':'Liberation Sans','mathtext.it':'Liberation Sans:italic','mathtext.bf':'Liberation Sans:bold','mathtext.cal':'Liberation Sans','mathtext.sf':'Liberation Sans','mathtext.tt':'Liberation Sans','pdf.fonttype':42})
@@ -25,7 +26,7 @@ gs=fig.add_gridspec(1,3,wspace=0.45,left=0.07,right=0.98,top=0.53,bottom=0.16)
 X0,Y0,W=1830*300,12787*300,300
 for j,(m,t) in enumerate((('A',T('全国モデル：小地域内の一様な受音点','National model: uniform receivers')),('C',T('外壁面モデル：遮蔽なし','Facade model: no shielding')),('D',T('外壁面モデル：建物の回折','Facade model: building diffraction')))):
     ax=fig.add_axes([0.02+j*0.33,0.66,0.31,0.248]); bm.draw(ax,'osaka',X0,Y0+30,W,240,m); ax.set_title(t,fontsize=7.5,loc='left')
-    if j==0: ax.text(-0.02,1.13,T('a　大阪市の街区の例（300 m × 240 m）','a  Example street block in Osaka (300 m × 240 m)'),transform=ax.transAxes,fontsize=9,ha='left',va='bottom')
+    if j==0: ax.text(-0.02,1.13,PL(T('a　大阪市の街区の例（300 m × 240 m）','a  Example street block in Osaka (300 m × 240 m)')),transform=ax.transAxes,fontsize=9,ha='left',va='bottom')
     if j==2: ax.plot([X0+W-115,X0+W-15],[Y0+30+12,Y0+30+12],color='#0b0b0b',lw=1.5,zorder=5); ax.text(X0+W-65,Y0+30+18,'100 m',ha='center',va='bottom',fontsize=6.5,zorder=5,bbox=dict(facecolor='white',edgecolor='none',pad=0.5))
 labs=['<45','45–50','50–55','55–60','60–65','≥65']
 h=[Patch(facecolor=c,edgecolor='#8a8984',lw=.3) for c in bm.RAMP]+[Patch(facecolor='#b3b2ad',edgecolor='#8a8984',lw=.3),plt.Line2D([],[],color='#3b3a37',lw=2)]
@@ -48,7 +49,7 @@ print('crossing',xc,yc)
 ax.set_yticks([0.1,1,10,50],['0.1','1','10','50']); ax.grid(axis='y',color=GRID,lw=.5); ax.set_axisbelow(True)
 ax.set_xlabel(T('閾値（dB）','Threshold (dB)')); ax.set_ylabel(T('閾値以上の住民の割合（%）','Residents at or above threshold (%)'))
 ax.legend(frameon=True,facecolor='white',edgecolor='none',framealpha=.9,borderpad=0.2,fontsize=6,loc='lower left',handlelength=1.8)
-ax.set_title(T('b　閾値ごとの割合','b  Share by threshold'),loc='left',fontsize=9)
+ax.set_title(PL(T('b　閾値ごとの割合','b  Share by threshold')),loc='left',fontsize=9)
 # c: distance composition of residents at >= 60 dB
 DP=pd.read_csv(f'{RES}/distance_definitions_pooled.csv')
 grp={'0-10':'0–20','10-20':'0–20','20-50':'20–50','50-100':'>50','100-200':'>50','200+':'>50'}; order=['0–20','20–50','>50']
@@ -66,7 +67,7 @@ for i,(v,d,l) in enumerate(rows):
 ax.set_yticks([]); ax.set_ylim(2.4,-0.75)
 for i,(v,d,l) in enumerate(rows): ax.text(0,i-0.3,l,ha='left',va='bottom',fontsize=6.8); ax.set_xlim(0,100); ax.set_xlabel(T('60 dB以上の住民の内訳（%）','Residents at ≥60 dB (%)'))
 ax.legend(title=T('道路からの距離','Distance from road'),title_fontsize=6,frameon=False,fontsize=6,ncol=3,loc='upper center',bbox_to_anchor=(0.5,-0.2),handlelength=1,columnspacing=0.8)
-ax.set_title(T('c　60 dB以上の住民の距離','c  Distance of residents at ≥60 dB'),loc='left',fontsize=9)
+ax.set_title(PL(T('c　60 dB以上の住民の距離','c  Distance of residents at ≥60 dB')),loc='left',fontsize=9)
 ax.spines['left'].set_visible(False); ax.tick_params(axis='y',length=0)
 # d: municipalities and wards
 U=pd.read_csv(os.path.expanduser('~/results/plateauX/unit_values.csv'),dtype={'city':str,'muni':str}); U=U[U.main&(U.upop>=1000)]
@@ -82,5 +83,5 @@ ax.text(.97,.03,T(f'{len(U)}市区町村\nρ = {spearmanr(X,Y).correlation:.2f}\
 ax.text(qx,lim*0.995,T(' 上位20%',' top 20%'),fontsize=6,ha='left',va='top',color=INK2)
 ax.text(lim*0.995,qy,T('上位20%','top 20%'),fontsize=6,ha='right',va='bottom',color=INK2)
 print('top20 overlap',ov,k,qx,qy)
-ax.set_title(T('d　市区町村の60 dB以上の割合','d  Municipal shares at ≥60 dB'),loc='left',fontsize=9)
+ax.set_title(PL(T('d　市区町村の60 dB以上の割合','d  Municipal shares at ≥60 dB')),loc='left',fontsize=9)
 save(fig,OUT); print('ok')
