@@ -1,7 +1,7 @@
 """Fig. 1: 3D view of the PLATEAU facade model in one Osaka street block (same block as the 194-city comparison figure, panel a).
-a/b: oblique 3D views (three.js renders) without / with building diffraction; facade receptor bands coloured by Lnight
-c: schematic section of the diffraction path; d: plan of point sources and facade receptors (Lnight at 4 m, with diffraction)
-usage: fig_facade3d.py <dir with pa0.png pa.png proj.txt sub.json> <out png> [en]"""
+a/b: oblique 3D views (three.js renders) without / with building diffraction; facade receiver bands colored by Lnight
+c: schematic section of the diffraction path; d: plan of point sources and facade receivers (Lnight at 4 m, with diffraction)
+usage: fig_facade3d.py <dir with pa0.png pa.png proj.txt sub.json> <out .png/.tif/.pdf> [en]"""
 import json, sys, numpy as np, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 from matplotlib.patches import Patch, Polygon as MP, Rectangle
 from matplotlib.lines import Line2D
@@ -9,6 +9,12 @@ from PIL import Image
 D,OUT=sys.argv[1:3]; EN=len(sys.argv)>3; T=(lambda ja,en: en if EN else ja)
 plt.rcParams.update({'font.family':['Liberation Sans'] if EN else ['IPAGothic','DejaVu Sans'],'font.size':7.5,'axes.edgecolor':'#52514e',
                      'xtick.color':'#52514e','ytick.color':'#52514e'})
+if EN: plt.rcParams.update({'mathtext.fontset':'custom','mathtext.rm':'Liberation Sans','mathtext.it':'Liberation Sans:italic','mathtext.bf':'Liberation Sans:bold','mathtext.cal':'Liberation Sans','mathtext.sf':'Liberation Sans','mathtext.tt':'Liberation Sans','pdf.fonttype':42})
+def save(fig,out):
+    # .tif: 600 dpi LZW; .pdf: vector with embedded TrueType fonts; otherwise PNG at 300 dpi
+    if out.lower().endswith(('.tif','.tiff')): fig.savefig(out,dpi=600,facecolor='white',pil_kwargs={'compression':'tiff_lzw'})
+    elif out.lower().endswith('.pdf'): fig.savefig(out,dpi=600,facecolor='white')
+    else: fig.savefig(out,dpi=300,facecolor='white')
 RAMP=['#e4e2dc','#fde0c5','#f7b27f','#ec7c45','#c94f22','#7d2a10']; EDG=[-1,45,50,55,60,65,200]
 col=lambda L: np.array(RAMP)[np.clip(np.searchsorted(EDG,L,side='right')-1,0,5)]
 INK,INK2,ROAD,RES,NRES,EDGE='#0b0b0b','#52514e','#3b3a37','#eeede9','#b3b2ad','#8a8984'
@@ -22,7 +28,7 @@ FW=7.4; Wp=3.55; Hp=Wp*h_img; Hleg=0.42; Hbot=1.66; top=0.24; gap=0.30; bot=0.05
 FH=top+Hp+Hleg+gap+Hbot+bot
 fig=plt.figure(figsize=(FW,FH),dpi=300)
 fx=lambda x: x/FW; fy=lambda y: y/FH
-for j,(img,t) in enumerate(((im[0],T('a　遮蔽を考えない場合（C）','a  Without screening (step C)')),(im[1],T('b　建物の回折を入れた場合（D）','b  With building diffraction (step D)')))):
+for j,(img,t) in enumerate(((im[0],T('a　遮蔽を考えない場合（C）','a  Without shielding (C)')),(im[1],T('b　建物の回折を入れた場合（D）','b  With building diffraction (D)')))):
     ax=fig.add_axes([fx(0.08+j*(Wp+0.18)),fy(FH-top-Hp),fx(Wp),fy(Hp)]); ax.imshow(img,interpolation='lanczos'); ax.set_axis_off()
     ax.text(0,1.02,t,transform=ax.transAxes,fontsize=9,ha='left',va='bottom')
     if j==0:
@@ -39,8 +45,8 @@ labs=['<45','45–50','50–55','55–60','60–65','≥65']
 h=[Patch(facecolor=c,edgecolor=EDGE,lw=.3) for c in RAMP]+[Patch(facecolor=NRES,edgecolor=EDGE,lw=.3),Line2D([],[],color=ROAD,lw=3),
    Line2D([],[],ls='',marker='o',ms=3.5,mfc='white',mec=INK2,mew=.5)]
 fig.legend(h,labs+[T('住宅以外','Non-residential'),T('センサス道路','Census road'),T('点音源','Point source')],loc='upper center',bbox_to_anchor=(0.5,fy(FH-top-Hp-0.03)),ncol=9,frameon=False,fontsize=6.5,
-           title=T('Lnight（dB）：外壁面の受音点の値（a・b・d）','Lnight (dB) at facade receptors (a, b, d)'),title_fontsize=6.5,handlelength=1.4,columnspacing=0.8)
-# c: section schematic (the model treats each crossed building as a thin screen at its centroid; depth is ignored)
+           title=T('Lnight（dB）：外壁面の受音点の値（a・b・d）','$L_{\\mathrm{night}}$ (dB) at facade receivers (a, b, d)'),title_fontsize=6.5,handlelength=1.4,columnspacing=0.8)
+# c: section schematic (the model treats each crossed building as a thin barrier at its centroid; depth is ignored)
 yb=bot; XL=(-12,44); ZL=(-2.6,16.5)
 wc=4.2; hc=wc*(ZL[1]-ZL[0])/(XL[1]-XL[0])
 ax=fig.add_axes([fx(0.08),fy(yb+Hbot-hc),fx(wc),fy(hc)]); ax.set_xlim(*XL); ax.set_ylim(*ZL); ax.set_aspect('equal'); ax.set_axis_off()
@@ -60,17 +66,17 @@ ax.text((S[0]+E[0])/2-0.5,(S[1]+E[1])/2+0.5,'a',fontsize=7,style='italic',ha='ri
 ax.text((E[0]+R[0])/2+0.6,(E[1]+R[1])/2+0.6,'b',fontsize=7,style='italic',ha='left',va='bottom')
 ax.text(6.5,1.9,'c',fontsize=7,style='italic',va='bottom',ha='center',color=INK2)
 for x,z in RB: ax.plot(x,z,'o',ms=3,mfc='white',mec=INK,mew=.6,zorder=4)
-ax.plot(*R,'o',ms=3.6,mfc=INK,mec=INK,zorder=5); ax.text(R[0]+1.0,R[1],T('受音点（例）','Receptor (example)'),fontsize=6.3,ha='left',va='center')
+ax.plot(*R,'o',ms=3.6,mfc=INK,mec=INK,zorder=5); ax.text(R[0]+1.0,R[1],T('受音点（例）','Receiver (example)'),fontsize=6.3,ha='left',va='center')
 ax.plot(*S,'o',ms=4,mfc='white',mec=INK,mew=.7,zorder=5)
 ax.text(-11.5,1.0,T('点音源','Point source'),fontsize=6.3,ha='left',va='bottom')
-ax.annotate(T('横切る建物を重心の位置の\n薄い障壁とみなす（破線の奥行きは考えない）','Crossed building as a thin screen at its centroid\n(depth, dashed, is ignored)'),xy=(xs,A[2]+0.2),xytext=(xs-3.0,13.2),fontsize=6.3,ha='left',va='bottom',linespacing=1.25,
+ax.annotate(T('横切る建物を重心の位置の\n薄い障壁とみなす（破線の奥行きは考えない）','Crossed building treated as a thin barrier\nat its centroid (depth, dashed, is ignored)'),xy=(xs,A[2]+0.2),xytext=(xs-3.0,13.2),fontsize=6.3,ha='left',va='bottom',linespacing=1.25,
             arrowprops=dict(arrowstyle='-',color=INK,lw=.5,shrinkA=1,shrinkB=0))
-ax.text(-11.5,15.8,T('行路差 δ = a + b − c','Path difference δ = a + b − c'),fontsize=6.3,ha='left',va='top')
-# d: plan of sources and receptors (rotated so that the road runs left-right)
+ax.text(-11.5,15.8,T('行路差 δ = a + b − c','Path length difference δ = a + b − c'),fontsize=6.3,ha='left',va='top')
+# d: plan of sources and receivers (rotated so that the road runs left-right)
 J=json.load(open(f'{D}/sub.json')); X=(-52,18); Y=(-22,27)
 wd=Hbot*(X[1]-X[0])/(Y[1]-Y[0])
 ax=fig.add_axes([fx(FW-0.1-wd),fy(yb),fx(wd),fy(Hbot)]); ax.set_xlim(*X); ax.set_ylim(*Y); ax.set_aspect('equal'); ax.set_axis_off()
-ax.text(X[0],Y[1]+1.2,T('d　平面：点音源と受音点（高さ4 m）','d  Plan: sources and receptors (4 m)'),fontsize=9,ha='left',va='bottom')
+ax.text(X[0],Y[1]+1.2,T('d　平面：点音源と受音点（高さ4 m）','d  Plan: point sources and receivers (4 m)'),fontsize=9,ha='left',va='bottom')
 fr=Rectangle((X[0],Y[0]),X[1]-X[0],Y[1]-Y[0],fc='#f4f3ef',ec='#b8b7b2',lw=.5,zorder=0); ax.add_patch(fr)
 for r in J['r']: ax.add_patch(MP(r,fc=ROAD,ec='none',zorder=1))
 for b in J['b']: ax.add_patch(MP(b['o'],fc=RES if b['res'] else NRES,ec=EDGE,lw=.4,zorder=2))
@@ -82,8 +88,8 @@ ss=s[m]; k=np.argmin(np.hypot(ss[:,0]-X[0],ss[:,1]-4.5)+100*(ss[:,1]<0)); sx,sy=
 ax.annotate(T('点音源','Point\nsource'),xy=(sx,sy),xytext=(X[0]-2.5,sy+1),fontsize=6.3,ha='right',va='center',annotation_clip=False,
             arrowprops=dict(arrowstyle='-',color=INK,lw=.5,shrinkA=1,shrinkB=2.5),zorder=7)
 rr=rc[(rc[:,0]>X[0])&(rc[:,0]<X[1])&(rc[:,1]>Y[0])&(rc[:,1]<Y[1])]; k=np.argmin(np.hypot(rr[:,0]-X[0],rr[:,1]+11)+100*(rr[:,1]>-8)); qx,qy=rr[k][:2]
-ax.annotate(T('受音点','Receptor'),xy=(qx,qy),xytext=(X[0]-2.5,qy-4),fontsize=6.3,ha='right',va='center',annotation_clip=False,
+ax.annotate(T('受音点','Receiver'),xy=(qx,qy),xytext=(X[0]-2.5,qy-4),fontsize=6.3,ha='right',va='center',annotation_clip=False,
             arrowprops=dict(arrowstyle='-',color=INK,lw=.5,shrinkA=1,shrinkB=2.5),zorder=7)
 ax.plot([X[1]-14,X[1]-4],[-0.6,-0.6],color='white',lw=1.3,zorder=6,solid_capstyle='butt')
 ax.text(X[1]-9,0.2,'10 m',ha='center',va='bottom',fontsize=6.3,zorder=6,color='white')
-fig.savefig(OUT,dpi=300,facecolor='white'); print('saved',OUT,FH,wc,hc,wd)
+save(fig,OUT); print('saved',OUT,FH,wc,hc,wd)
