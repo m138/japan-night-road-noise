@@ -73,11 +73,15 @@ cp analysis/allocation/shieldD.py analysis/allocation/tilesD.py analysis/allocat
 python3 analysis/allocation/allocation.py ~/alloc $(cat cities.txt)   # shares and crossover thresholds for D, D1, D2; cities.txt lists the 194 main cities
 python3 analysis/allocation/allocation_rank.py ~/alloc           # municipal rankings under each allocation
 python3 analysis/allocation/allocation_shape.py ~/alloc $(cat cities.txt)   # which buildings account for the change
+python3 analysis/allocation/alloc_curves.py ~/alloc/alloc_curves.npz        # the same allocations as threshold curves by city
+python3 analysis/allocation/same_residents_A.py ~/stepwise/decomp ~/alloc/unit_curves_A_bld.npz   # national model for the residents allocated to buildings
+python3 analysis/allocation/same_residents_check.py ~/alloc ~/alloc         # national model for all residents vs for the same residents
 ```
 - D1: residents divided equally among the noisier half of the receivers of the building (median split; with an odd number of receivers, the one with the lowest level is left out first). D2: residents divided among all receivers in proportion to the wall length each receiver represents. `D1_apt` and `D2_apt` apply the rule to apartment buildings only (use 412 or 414, or four or more floors) and keep D for other buildings; these are the D1 and D2 of the paper. The two rules follow in outline Commission Delegated Directive (EU) 2021/1226; receiver placement is not that of CNOSSOS-EU.
 - `shieldD.py` is `facade/shieldA.py` at a height of 4 m with one row per receiver (`gid`, `len` = wall length the receiver represents, `L0` without and `L1` with shielding). Levels on walls without a line of sight to a road are underestimated, because reflections, lateral diffraction and local roads are not included.
+- The national model (A) in `allocation.py` and `allocation_rank.py` covers all residents of the cities (50.9 million in the 194 cities), whereas D, D1 and D2 cover the residents allocated to residential buildings (50.7 million). `same_residents_A.py` rebuilds A without the receivers of small areas that have no building, and `same_residents_check.py` compares the two versions of A (shares, crossover thresholds and ranking metrics). The shares of A change by 0.07 points or less and the crossover thresholds by 0.03 dB or less.
 - `comparison/exclude_cities.py`: pooled shares and crossover thresholds without Tokyo's 23 wards, Osaka or all wards, leave-one-city-out ranges, and each city's contribution to the difference between the models.
-- `comparison/smallarea_agreement.py`: population-weighted mean absolute difference between the models within the same small areas, with the part due to the random placement of the national receivers (split-half estimate, seed 20261221).
+- `comparison/smallarea_agreement.py`: population-weighted mean absolute difference between the models within the same small areas, with a split-half estimate of the variability due to the random placement of the national receivers (seed 20261221).
 - `comparison/screening_indicators.py`: capture of the facade model's top 20% when candidates are chosen by population density, census road density or vehicle-kilometers per km² instead of the national model.
 
 ## 6. Figures
