@@ -1,6 +1,8 @@
 # Analyses of the paper
 
-This folder holds the code of the analyses in the paper "Nationwide modeling of nighttime road traffic noise exposure in Japan: Roadside validation and comparison with residential facade estimates across 194 cities". The model library is `src/noise_lib.py`. The scripts are the ones used for the paper; each one states its purpose and usage in its first lines.
+This folder holds the code of the analyses in the paper "Nationwide nighttime road traffic noise exposure in Japan: Roadside validation and residential facade modeling in 194 cities". The model library is `src/noise_lib.py`. The scripts are the ones used for the paper; each one states its purpose and usage in its first lines.
+
+Figure numbers in the file names and headings below follow an earlier draft with five figures. In the submitted version, Fig. 1 here (example of the facade model) is Fig. S3, Fig. 2 (validation) is Fig. 1, Fig. 3 (municipal map) is Fig. 2, Fig. 4 (comparison) is Fig. 3, and Fig. 5 (urban form) is Fig. 4.
 
 Main settings of the paper: the nighttime share of traffic by regional block from the hourly counts of all 47 prefectures, and the measured daytime off-peak travel speed of each census segment. Set them before every run:
 
@@ -18,7 +20,7 @@ The scripts were run with this layout under the home directory. Some scripts rea
 | `~/data` | Inputs from `get_data.sh` (census segments, hourly counts in `zkn/`, small areas in `estat_all/`, monitoring data in `tn/`) |
 | `~/noise_lib` | Link to `src/` of this repository: `ln -s "$(pwd)/src" ~/noise_lib` |
 | `~/out` | Outputs of the national model (`val_block_travel.csv`, `nat_main/`, `sens/` …) |
-| `~/plateau` | PLATEAU work folder; copy `analysis/facade/` to `~/plateau/code` |
+| `~/plateau` | PLATEAU work folder; copy `analysis/facade/` to `~/plateau/code` (and `analysis/allocation/shieldD.py`, `tilesD.py`, `runD.sh` for section 5) |
 | `~/results/plateauX` | Outputs of `facade/analyzeX.py` (city and unit values of the 194-city comparison) |
 | `~/stepwise` | Work folder of the stepwise comparison (`decomp/`, `cap_work/`, `thick/work/`) |
 | `~/thresholds` | Output of `comparison/thresholds/unit_curves.py` (`unit_curves.npz`) |
@@ -63,5 +65,20 @@ Copy `analysis/facade/` to `~/plateau/code` and run from `~/plateau`.
 - `comparison/thresholds/urban_form.py`, `urban_form_analysis.py`: building coverage, height, road density and the share of residents near roads.
 - Sensitivity of the facade model: `comparison/building_depth/` (buildings as boxes instead of thin screens) and `comparison/diffraction_cap/` (caps of 10–25 dB).
 
-## 5. Figures
+## 5. Allocation of residents among facades and checks of the comparison
+The facade model (D) places all residents of a building at its most exposed receiver. `analysis/allocation/` recalculates the levels at 4 m and keeps every receiver, then divides the residents among the receivers of their building.
+```
+cp analysis/allocation/shieldD.py analysis/allocation/tilesD.py analysis/allocation/runD.sh ~/plateau/code/
+~/plateau/code/runD.sh osaka tokyo23 ...                        # receiver levels in ~/plateau/workD/<city>/tiles/*_rec.parquet (resumable)
+python3 analysis/allocation/allocation.py ~/alloc $(cat cities.txt)   # shares and crossover thresholds for D, D1, D2; cities.txt lists the 194 main cities
+python3 analysis/allocation/allocation_rank.py ~/alloc           # municipal rankings under each allocation
+python3 analysis/allocation/allocation_shape.py ~/alloc $(cat cities.txt)   # which buildings account for the change
+```
+- D1: residents divided equally among the noisier half of the receivers of the building (median split; with an odd number of receivers, the one with the lowest level is left out first). D2: residents divided among all receivers in proportion to the wall length each receiver represents. `D1_apt` and `D2_apt` apply the rule to apartment buildings only (use 412 or 414, or four or more floors) and keep D for other buildings; these are the D1 and D2 of the paper. The two rules follow in outline Commission Delegated Directive (EU) 2021/1226; receiver placement is not that of CNOSSOS-EU.
+- `shieldD.py` is `facade/shieldA.py` at a height of 4 m with one row per receiver (`gid`, `len` = wall length the receiver represents, `L0` without and `L1` with shielding). Levels on walls without a line of sight to a road are underestimated, because reflections, lateral diffraction and local roads are not included.
+- `comparison/exclude_cities.py`: pooled shares and crossover thresholds without Tokyo's 23 wards, Osaka or all wards, leave-one-city-out ranges, and each city's contribution to the difference between the models.
+- `comparison/smallarea_agreement.py`: population-weighted mean absolute difference between the models within the same small areas, with the part due to the random placement of the national receivers (split-half estimate, seed 20261221).
+- `comparison/screening_indicators.py`: capture of the facade model's top 20% when candidates are chosen by population density, census road density or vehicle-kilometers per km² instead of the national model.
+
+## 6. Figures
 `analysis/figures/`: `fig1_3d/` (Fig. 1, see its README), `fig2_validation.py`, `fig3_map/` with `municipal_map_data.py` (Fig. 3), `fig4_comparison.py`, `fig5_urban_form.py`, and `fig_s2_three_prefectures.py` (supplementary comparison in Osaka, Hyogo and Wakayama with OpenStreetMap buildings, made by `national/detailed_rev.py`, `a2_dwelling_check.py` and `a2_polygon_size.py`; `osaka_eval_cmp.py` compares Osaka with the official area-wide assessment). Most figure scripts still draw Japanese labels; `fig1_3d/fig_facade3d.py` and `fig3_map/fig3_map_v2.py` take `en` for English labels.
