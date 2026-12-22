@@ -55,7 +55,7 @@ If you only need the estimates, download them from Zenodo (https://doi.org/10.52
 | src/noise_lib.py | Nighttime profile (`PROFILE=osaka\|national\|block`), speeds (`SPEED=limit\|travel`), source model (ASJ RTN-Model 2018; `ASJ_RTN=2023` switches to the 2023 coefficient), line-source integration |
 | analysis/national/ | Validation, cross-validation, national exposure and sensitivity runs of the paper |
 | analysis/facade/ | PLATEAU download, population allocation, point sources and facade levels with building diffraction, city and unit summaries |
-| analysis/comparison/ | Stepwise comparison, exposure curves and crossing thresholds, rankings, candidate capture, urban form, facade-model sensitivity, results without the largest cities, agreement within small areas, screening by simple indicators |
+| analysis/comparison/ | Stepwise comparison, exposure curves and crossing thresholds, rankings, candidate capture, urban form, facade-model sensitivity (building depth, diffraction cap, lateral diffraction, reflections), results without the largest cities, agreement within small areas, screening by simple indicators |
 | analysis/allocation/ | Facade levels for every receiver and the allocation of residents among the facades of a building |
 | analysis/figures/ | Figures of the paper and the supplementary comparison in three prefectures (file names keep the figure numbers of an earlier draft; see analysis/README.md) |
 | src/validate_national.py, src/cv.py, src/cv2.py, src/noise_national.py | First version: validation, cross-validation and national receivers |

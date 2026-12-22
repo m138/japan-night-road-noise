@@ -44,7 +44,7 @@ bash run_detailed.sh data out kansai.osm.pbf   # 3府県の詳細版
 | src/noise_lib.py | 夜間の時間配分（`PROFILE=osaka\|national\|block`）、速度（`SPEED=limit\|travel`）、音源（ASJ RTN-Model 2018。`ASJ_RTN=2023` で2023年版の係数）、線音源の積分 |
 | analysis/national/ | 論文の実測照合、交差検証、全国の暴露計算、感度分析 |
 | analysis/facade/ | PLATEAUの取得、人口の配分、点音源、建物の回折を入れた外壁面の計算、都市・市区町村の集計 |
-| analysis/comparison/ | 段階的な比較、暴露人口曲線と交差閾値、順位、候補の捕捉率、都市の形態、外壁面モデルの感度分析、最大の都市を除いた結果、小地域の中での一致、簡単な指標による候補の選び方 |
+| analysis/comparison/ | 段階的な比較、暴露人口曲線と交差閾値、順位、候補の捕捉率、都市の形態、外壁面モデルの感度分析（建物の奥行き、回折の上限、側方回折、反射）、最大の都市を除いた結果、小地域の中での一致、簡単な指標による候補の選び方 |
 | analysis/allocation/ | 受音点ごとの外壁面の騒音と、建物の外壁面の間の住民の割り当て |
 | analysis/figures/ | 論文の図と、3府県の比較の補足図（ファイル名の図番号は以前の原稿のもの。analysis/README.md を参照） |
 | src/validate_national.py, src/cv.py, src/cv2.py, src/noise_national.py | 最初の版：照合、交差検証、全国の受音点計算 |

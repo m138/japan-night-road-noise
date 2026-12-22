@@ -4,8 +4,10 @@ building lies on the straight line from the point to the nearest centre line poi
 import os
 import pandas as pd, numpy as np, geopandas as gpd, shapely, sys, glob
 sys.path.insert(0,os.path.expanduser('~/plateau/code')); import cityinfo
-P=pd.read_csv('res/validation_points_in194.csv',dtype={'jis':str,'sid':str}); P=P[P.dcl>=20].reset_index(drop=True)
 U=pd.read_csv(os.path.expanduser('~/results/plateauX/unit_values.csv'),dtype={'city':str,'muni':str}); U=U[U.main&(U.upop>=1000)]
+P=pd.read_csv(os.path.expanduser('~/out/val_block_travel.csv'),dtype={'jis':str,'sid':str}); P['jis']=P.jis.str.zfill(5)
+P['sid']=P.sid.str.zfill(11)   # 11-digit segment numbers (leading zero in prefectures 01-09)
+P=P[P.jis.isin(set(U.muni))]; print('records in the 320 units',len(P)); P=P[P.dcl>=20].reset_index(drop=True)
 P['city']=P.jis.map(dict(zip(U.muni,U.city)))
 K=gpd.read_parquet(os.path.expanduser('~/data/geo/traffic_census_2021_converted.parquet'),columns=['census','geometry'])
 out=[]
@@ -27,4 +29,5 @@ O=pd.DataFrame(out).set_index('idx'); P=P.join(O)
 P['consistent5']=(P.dist_to_section-P.dcl).abs()<=5
 print(P.groupby('grp').agg(n=('sid','size'),found=('found_section','sum'),consistent5=('consistent5','sum'),bldg_between=('n_bldg_between',lambda s:(s>0).sum()),in_bldg=('point_in_bldg','sum')))
 print(P.groupby(['grp',pd.cut(P.dcl,[20,30,50,1e9],right=False)],observed=True).agg(n=('sid','size'),consistent5=('consistent5','sum'),both=('n_bldg_between',lambda s:((s>0)&P.loc[s.index,'consistent5']).sum())))
-P.to_csv('res/validation_feasibility_20m.csv',index=False)
+P['between_and_consistent']=(P.n_bldg_between>0)&P.consistent5; print('building between and distance consistent:',P.groupby('grp').between_and_consistent.sum().to_dict())
+os.makedirs('res',exist_ok=True); P.to_csv('res/validation_feasibility_20m.csv',index=False)

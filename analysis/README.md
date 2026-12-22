@@ -63,7 +63,7 @@ Copy `analysis/facade/` to `~/plateau/code` and run from `~/plateau`.
 - `comparison/curves_by_size.py`, `comparison/thresholds/unit_curves.py` and `analyze_curves.py`: exposure curves (0.1 dB steps), crossing thresholds by size class, per-floor values and rank agreement by threshold.
 - `comparison/thresholds/capture_candidates.py` and `comparison/candidates/`: how many of the facade model's top 20% units fall within the national model's top candidates, and the population and residential buildings that the candidates hold.
 - `comparison/thresholds/urban_form.py`, `urban_form_analysis.py`: building coverage, height, road density and the share of residents near roads.
-- Sensitivity of the facade model: `comparison/building_depth/` (buildings as boxes instead of thin screens) and `comparison/diffraction_cap/` (caps of 10–25 dB).
+- Sensitivity of the facade model: `comparison/building_depth/` (buildings as boxes instead of thin screens) and `comparison/diffraction_cap/` (caps of 10–25 dB). The treatment of shielded paths, lateral diffraction and reflections are in section 5.
 
 ## 5. Allocation of residents among facades and checks of the comparison
 The facade model (D) places all residents of a building at its most exposed receiver. `analysis/allocation/` recalculates the levels at 4 m and keeps every receiver, then divides the residents among the receivers of their building.
@@ -78,11 +78,22 @@ python3 analysis/allocation/same_residents_A.py ~/stepwise/decomp ~/alloc/unit_c
 python3 analysis/allocation/same_residents_check.py ~/alloc ~/alloc         # national model for all residents vs for the same residents
 ```
 - D1: residents divided equally among the noisier half of the receivers of the building (median split; with an odd number of receivers, the one with the lowest level is left out first). D2: residents divided among all receivers in proportion to the wall length each receiver represents. `D1_apt` and `D2_apt` apply the rule to apartment buildings only (use 412 or 414, or four or more floors) and keep D for other buildings; these are the D1 and D2 of the paper. The two rules follow in outline Commission Delegated Directive (EU) 2021/1226; receiver placement is not that of CNOSSOS-EU.
-- `shieldD.py` is `facade/shieldA.py` at a height of 4 m with one row per receiver (`gid`, `len` = wall length the receiver represents, `L0` without and `L1` with shielding). Levels on walls without a line of sight to a road are underestimated, because reflections, lateral diffraction and local roads are not included.
+- `shieldD.py` is `facade/shieldA.py` at a height of 4 m with one row per receiver (`gid`, `len` = wall length the receiver represents, `L0` without and `L1` with shielding). Levels on walls without a line of sight to a road are underestimated, because reflections, lateral diffraction and local roads are not included. `comparison/shielded_paths/` tests how much this changes D, D1 and D2.
 - The national model (A) in `allocation.py` and `allocation_rank.py` covers all residents of the cities (50.9 million in the 194 cities), whereas D, D1 and D2 cover the residents allocated to residential buildings (50.7 million). `same_residents_A.py` rebuilds A without the receivers of small areas that have no building, and `same_residents_check.py` compares the two versions of A (shares, crossover thresholds and ranking metrics). The shares of A change by 0.07 points or less and the crossover thresholds by 0.03 dB or less.
 - `comparison/exclude_cities.py`: pooled shares and crossover thresholds without Tokyo's 23 wards, Osaka or all wards, leave-one-city-out ranges, and each city's contribution to the difference between the models.
 - `comparison/smallarea_agreement.py`: population-weighted mean absolute difference between the models within the same small areas, with a split-half estimate of the variability due to the random placement of the national receivers (seed 20261221).
 - `comparison/screening_indicators.py`: capture of the facade model's top 20% when candidates are chosen by population density, census road density or vehicle-kilometers per km² instead of the national model.
+
+### Shielded paths, lateral diffraction and first-order reflections (Tables S11c and S11d)
+`analysis/comparison/shielded_paths/` recalculates the receiver levels of the five test areas of Text S4 with other caps on the diffraction correction, with diffraction around the sides of buildings, and with first-order reflections (image method), and repeats the three allocations.
+```
+python3 analysis/comparison/shielded_paths/check_paths.py                                            # simple layouts against values worked out by hand
+python3 analysis/comparison/shielded_paths/tiles_paths.py 07201 10201 01205 13209 osaka:27115        # receiver levels in ~/stepwise/paths_work (less than 30 min on 4 cores)
+python3 analysis/comparison/shielded_paths/site_reflections.py ~/out/val_block_travel.csv ~/stepwise/site_reflections   # increase by reflections at the monitoring sites of the 194 cities
+python3 analysis/comparison/shielded_paths/alloc_paths.py ~/stepwise/site_reflections ~/alloc/alloc_paths.csv 07201 10201 01205 13209 osaka:27115
+```
+- `facade_paths.py` holds the calculation. Without the added paths it gives the same receiver levels as `allocation/shieldD.py` (column `Lc20`).
+- The calibration offsets come from roadside measurements that already contain reflections from nearby buildings. The variants `refl_cal` and `sides_refl_cal` therefore lower all sources by the mean increase that first-order reflections cause at the monitoring sites of the regional block (0.8–1.1 dB).
 
 ## 6. Figures
 `analysis/figures/`: `fig1_3d/` (Fig. 1, see its README), `fig2_validation.py`, `fig3_map/` with `municipal_map_data.py` (Fig. 3), `fig4_comparison.py`, `fig5_urban_form.py`, and `fig_s2_three_prefectures.py` (supplementary comparison in Osaka, Hyogo and Wakayama with OpenStreetMap buildings, made by `national/detailed_rev.py`, `a2_dwelling_check.py` and `a2_polygon_size.py`; `osaka_eval_cmp.py` compares Osaka with the official area-wide assessment). Most figure scripts still draw Japanese labels; `fig1_3d/fig_facade3d.py` and `fig3_map/fig3_map_v2.py` take `en` for English labels.
