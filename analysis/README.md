@@ -2,7 +2,7 @@
 
 This folder holds the code of the analyses in the paper "Nationwide nighttime road traffic noise exposure in Japan: Roadside validation and residential facade modeling in 194 cities". The model library is `src/noise_lib.py`. The scripts are the ones used for the paper; each one states its purpose and usage in its first lines.
 
-Figure numbers in the file names and headings below follow an earlier draft with five figures. In the submitted version, Fig. 1 here (example of the facade model) is Fig. S3, Fig. 2 (validation) is Fig. 1, Fig. 3 (municipal map) is Fig. 2, Fig. 4 (comparison) is Fig. 3, and Fig. 5 (urban form) is Fig. 4.
+Figure numbers in the file names and headings below follow an earlier draft with five figures. In the submitted version, Fig. 1 here (example of the facade model) is Fig. S3, Fig. 2 (validation) is Fig. 1, Fig. 3 (municipal map) is Fig. 2, Fig. 4 (comparison) is Fig. 3, Fig. 5 (urban form) is Fig. 4, and Fig. 5 of the submitted version is drawn by `figures/fig_allocation.py`.
 
 Main settings of the paper: the nighttime share of traffic by regional block from the hourly counts of all 47 prefectures, and the measured daytime off-peak travel speed of each census segment. Set them before every run:
 
@@ -77,12 +77,22 @@ python3 analysis/allocation/alloc_curves.py ~/alloc/alloc_curves.npz        # th
 python3 analysis/allocation/same_residents_A.py ~/stepwise/decomp ~/alloc/unit_curves_A_bld.npz   # national model for the residents allocated to buildings
 python3 analysis/allocation/same_residents_check.py ~/alloc ~/alloc         # national model for all residents vs for the same residents
 ```
-- D1: residents divided equally among the noisier half of the receivers of the building (median split; with an odd number of receivers, the one with the lowest level is left out first). D2: residents divided among all receivers in proportion to the wall length each receiver represents. `D1_apt` and `D2_apt` apply the rule to apartment buildings only (use 412 or 414, or four or more floors) and keep D for other buildings; these are the D1 and D2 of the paper. The two rules follow in outline Commission Delegated Directive (EU) 2021/1226; receiver placement is not that of CNOSSOS-EU.
+- D1: residents divided equally among the noisier half of the receivers of the building (median split; with an odd number of receivers, the one with the lowest level is left out first). D2: residents divided among all receivers in proportion to the wall length each receiver represents. `D1_apt` and `D2_apt` apply the rule to apartment buildings only (use 412 or 414, or four or more floors) and keep D for other buildings; these are the D1 and D2 of the paper. D1 approximates the rule of Commission Delegated Directive (EU) 2021/1226 for apartment buildings in which dwellings have more than one exposed facade or the number of exposed facades is unknown, and D2 the rule for dwellings with a single exposed facade; receiver placement is not that of CNOSSOS-EU.
 - `shieldD.py` is `facade/shieldA.py` at a height of 4 m with one row per receiver (`gid`, `len` = wall length the receiver represents, `L0` without and `L1` with shielding). Levels on walls without a line of sight to a road are underestimated, because reflections, lateral diffraction and local roads are not included. `comparison/shielded_paths/` tests how much this changes D, D1 and D2.
 - The national model (A) in `allocation.py` and `allocation_rank.py` covers all residents of the cities (50.9 million in the 194 cities), whereas D, D1 and D2 cover the residents allocated to residential buildings (50.7 million). `same_residents_A.py` rebuilds A without the receivers of small areas that have no building, and `same_residents_check.py` compares the two versions of A (shares, crossover thresholds and ranking metrics). The shares of A change by 0.07 points or less and the crossover thresholds by 0.03 dB or less.
 - `comparison/exclude_cities.py`: pooled shares and crossover thresholds without Tokyo's 23 wards, Osaka or all wards, leave-one-city-out ranges, and each city's contribution to the difference between the models.
 - `comparison/smallarea_agreement.py`: population-weighted mean absolute difference between the models within the same small areas, with a split-half estimate of the variability due to the random placement of the national receivers (seed 20261221).
 - `comparison/screening_indicators.py`: capture of the facade model's top 20% when candidates are chosen by population density, census road density or vehicle-kilometers per km² instead of the national model.
+
+### Allocation combined with receiver height (Table S6q)
+The three allocations are repeated with the residents of each building distributed equally among its residential floors.
+```
+cp analysis/allocation/shieldF.py analysis/allocation/tilesF.py ~/plateau/code/
+python3 ~/plateau/code/tilesF.py $(cat cities.txt)              # receiver levels at nine heights, apartment buildings only, in ~/plateau/workF/<city>/ (resumable, 4 workers)
+python3 analysis/allocation/allocation_floor.py ~/alloc_floor $(cat cities.txt)   # shares, crossover thresholds and rankings at 4 m and at the residential floors
+```
+- `shieldF.py` gives the same building maxima as `facade/shieldA.py` and the same 4 m levels as `shieldD.py`. Receivers that cannot reach 54 dB even without shielding are not traced, so the results are valid at 55 dB and higher.
+- Buildings other than apartment buildings keep the most exposed receiver, as in `D1_apt` and `D2_apt`.
 
 ### Shielded paths, lateral diffraction and first-order reflections (Tables S11c and S11d)
 `analysis/comparison/shielded_paths/` recalculates the receiver levels of the five test areas of Text S4 with other caps on the diffraction correction, with diffraction around the sides of buildings, and with first-order reflections (image method), and repeats the three allocations.
@@ -96,4 +106,4 @@ python3 analysis/comparison/shielded_paths/alloc_paths.py ~/stepwise/site_reflec
 - The calibration offsets come from roadside measurements that already contain reflections from nearby buildings. The variants `refl_cal` and `sides_refl_cal` therefore lower all sources by the mean increase that first-order reflections cause at the monitoring sites of the regional block (0.8–1.1 dB).
 
 ## 6. Figures
-`analysis/figures/`: `fig1_3d/` (Fig. 1, see its README), `fig2_validation.py`, `fig3_map/` with `municipal_map_data.py` (Fig. 3), `fig4_comparison.py`, `fig5_urban_form.py`, and `fig_s2_three_prefectures.py` (supplementary comparison in Osaka, Hyogo and Wakayama with OpenStreetMap buildings, made by `national/detailed_rev.py`, `a2_dwelling_check.py` and `a2_polygon_size.py`; `osaka_eval_cmp.py` compares Osaka with the official area-wide assessment). Most figure scripts still draw Japanese labels; `fig1_3d/fig_facade3d.py` and `fig3_map/fig3_map_v2.py` take `en` for English labels.
+`analysis/figures/`: `fig1_3d/` (Fig. 1, see its README), `fig2_validation.py`, `fig3_map/` with `municipal_map_data.py` (Fig. 3), `fig4_comparison.py`, `fig5_urban_form.py`, `fig_allocation.py` (allocation among facades; inputs from section 5), and `fig_s2_three_prefectures.py` (supplementary comparison in Osaka, Hyogo and Wakayama with OpenStreetMap buildings, made by `national/detailed_rev.py`, `a2_dwelling_check.py` and `a2_polygon_size.py`; `osaka_eval_cmp.py` compares Osaka with the official area-wide assessment). Most figure scripts still draw Japanese labels; `fig1_3d/fig_facade3d.py` and `fig3_map/fig3_map_v2.py` take `en` for English labels.
