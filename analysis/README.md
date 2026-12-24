@@ -1,8 +1,8 @@
 # Analyses of the paper
 
-This folder holds the code of the analyses in the paper "Nationwide nighttime road traffic noise exposure in Japan: Roadside validation and residential facade modeling in 194 cities". The model library is `src/noise_lib.py`. The scripts are the ones used for the paper; each one states its purpose and usage in its first lines.
+This folder holds the code of the analyses in the paper "Can national road traffic noise models identify priority areas for detailed exposure assessment? Evidence from 194 Japanese cities". The model library is `src/noise_lib.py`. The scripts are the ones used for the paper; each one states its purpose and usage in its first lines.
 
-Figure numbers in the file names and headings below follow an earlier draft with five figures. In the submitted version, Fig. 1 here (example of the facade model) is Fig. S3, Fig. 2 (validation) is Fig. 1, Fig. 3 (municipal map) is Fig. 2, Fig. 4 (comparison) is Fig. 3, Fig. 5 (urban form) is Fig. 4, and Fig. 5 of the submitted version is drawn by `figures/fig_allocation.py`.
+Figure numbers in the file names and headings below follow an earlier draft with five figures. In the submitted version, Fig. 1 here (example of the facade model) is Fig. S3, Fig. 2 (validation) is Fig. 1, Fig. 3 (municipal map) is Fig. 2, Fig. 4 (comparison) is Fig. 3, and Fig. 5 (urban form) is Fig. S4. Fig. 4 of the submitted version is drawn by `figures/fig_allocation.py`, Fig. 5 by `figures/fig_screening.py`, and Fig. S5 by `figures/fig_s5_city_difference.py`.
 
 Main settings of the paper: the nighttime share of traffic by regional block from the hourly counts of all 47 prefectures, and the measured daytime off-peak travel speed of each census segment. Set them before every run:
 
@@ -105,5 +105,26 @@ python3 analysis/comparison/shielded_paths/alloc_paths.py ~/stepwise/site_reflec
 - `facade_paths.py` holds the calculation. Without the added paths it gives the same receiver levels as `allocation/shieldD.py` (column `Lc20`).
 - The calibration offsets come from roadside measurements that already contain reflections from nearby buildings. The variants `refl_cal` and `sides_refl_cal` therefore lower all sources by the mean increase that first-order reflections cause at the monitoring sites of the regional block (0.8–1.1 dB).
 
-## 6. Figures
-`analysis/figures/`: `fig1_3d/` (Fig. 1, see its README), `fig2_validation.py`, `fig3_map/` with `municipal_map_data.py` (Fig. 3), `fig4_comparison.py`, `fig5_urban_form.py`, `fig_allocation.py` (allocation among facades; inputs from section 5), and `fig_s2_three_prefectures.py` (supplementary comparison in Osaka, Hyogo and Wakayama with OpenStreetMap buildings, made by `national/detailed_rev.py`, `a2_dwelling_check.py` and `a2_polygon_size.py`; `osaka_eval_cmp.py` compares Osaka with the official area-wide assessment). Most figure scripts still draw Japanese labels; `fig1_3d/fig_facade3d.py` and `fig3_map/fig3_map_v2.py` take `en` for English labels.
+## 6. Screening: selection of areas for detailed assessment (Table 3, Fig. 5, Table S14, Fig. S5)
+`analysis/screening/` measures how many of the residents at or above 60 dB in the facade model (allocations D, D1 and D2) live in the areas selected by the national model or by simple indicators (the capture rate), for municipalities and for census small areas. The scripts read and write the folder `$SCREEN` (default `~/screening`). Run them in this order after sections 3 and 5:
+```
+export SCREEN=~/screening
+python3 analysis/screening/smallarea_alloc.py              # residents at >=55/60/65 dB under D, D1, D2 by small area (smallarea_alloc.parquet)
+python3 analysis/screening/smallarea_indicators.py         # area, census road length and vehicle-km inside each small area (smallarea_indicators.parquet)
+python3 analysis/screening/facade_receivers.py             # facade receivers at 4 m by small area; buildings at >=60 dB with their position
+python3 analysis/screening/capture_equal_cost.py           # capture at equal shares of residents or of residential buildings (capture_equal_cost.csv)
+python3 analysis/screening/capture_by_city.py              # selection within each city; bootstrap over cities (capture_by_city.csv, boot.npy)
+python3 analysis/screening/receivers_and_unselected.py     # equal numbers of facade receivers; residents at >=60 dB outside the selected small areas
+python3 analysis/screening/scope_of_ranking.py             # common ranking across the 194 cities vs ranking within each city (national_vs_within_city.csv)
+python3 analysis/screening/table3.py                       # cells of Table 3a
+python3 analysis/screening/table_s14.py $SCREEN table_s14.md   # Table S14 as markdown
+python3 analysis/screening/checks.py                       # other checks
+python3 analysis/figures/fig_screening.py $SCREEN/capture_by_city.csv Figure_5.pdf
+python3 analysis/figures/fig_s5_city_difference.py $SCREEN/capture_by_city.csv Figure_S5.pdf
+```
+- `screen_lib.py` holds the shared tables and functions. Areas are added in descending order of the ranking indicator (ties by population), and values at a given share of residents, buildings or receivers are interpolated linearly within the last area added.
+- Ranking indicators: share of residents at or above the threshold in the national model, population density, census road density, and traffic density (vehicle-kilometers per km²); also rankings by the number of residents and per building. The number of residential buildings stands for the computing load of the detailed assessment, not for its cost.
+- The 1,074 small areas without a residential building to which population was allocated stay in the ranking with no exposed resident in the facade model.
+
+## 7. Figures
+`analysis/figures/`: `fig1_3d/` (Fig. 1, see its README), `fig2_validation.py`, `fig3_map/` with `municipal_map_data.py` (Fig. 3), `fig4_comparison.py`, `fig5_urban_form.py`, `fig_allocation.py` (allocation among facades; inputs from section 5), `fig_screening.py` and `fig_s5_city_difference.py` (screening; inputs from section 6), and `fig_s2_three_prefectures.py` (supplementary comparison in Osaka, Hyogo and Wakayama with OpenStreetMap buildings, made by `national/detailed_rev.py`, `a2_dwelling_check.py` and `a2_polygon_size.py`; `osaka_eval_cmp.py` compares Osaka with the official area-wide assessment). Most figure scripts still draw Japanese labels; `fig1_3d/fig_facade3d.py` and `fig3_map/fig3_map_v2.py` take `en` for English labels.

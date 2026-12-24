@@ -39,6 +39,6 @@ for k,(l,c,ls,mk) in STY.items():
     x=X[X.variant==COL[k]].set_index('muni'); T=set(order((x.n60/x['pop']).reindex(U.index).values)[:k20]); hit=np.r_[0,np.cumsum([i in T for i in oa])]/k20*100
     h=q<=n/2; bx.plot(q[h]/n*100,hit[h],color=c,ls=ls,lw=1.7,label=l,zorder=3); w=[int(round(p*n)) for p in (.2,.3,.4)]; bx.plot([20,30,40],hit[w],mk,color=c,ms=4.6,mec='white',mew=.6,zorder=5); print(k,[int(round(v*k20/100)) for v in hit[w]],hit[w].round(0))
 bx.axvline(30,color='#8a8984',lw=.6,ls=(0,(4,2)),zorder=0); bx.annotate('94–97%',(30,94),xytext=(33.5,79),fontsize=7.5,color=INK,ha='center',arrowprops=dict(arrowstyle='-',lw=.6,color=INK2,shrinkA=0,shrinkB=5))
-bx.set_xlim(0,50.5); bx.set_ylim(0,103); bx.set_xlabel('Municipalities selected from the top of the national model (%)'); bx.set_ylabel("Facade model's top 20% captured (%)"); bx.grid(color=GRID,lw=.5); bx.set_axisbelow(True)
-bx.set_title(r'$\mathbf{b}$  Capture of highly exposed municipalities (≥60 dB)',loc='left',fontsize=9)
+bx.set_xlim(0,50.5); bx.set_ylim(0,103); bx.set_xlabel('Municipalities selected from the top of the national model (%)'); bx.set_ylabel("Facade model's top 20% included (%)"); bx.grid(color=GRID,lw=.5); bx.set_axisbelow(True)
+bx.set_title(r'$\mathbf{b}$  Highly exposed municipalities included (≥60 dB)',loc='left',fontsize=9)
 fig.savefig(OUT,dpi=300,facecolor='white'); print('saved',OUT)
